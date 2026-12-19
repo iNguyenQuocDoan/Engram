@@ -1,4 +1,4 @@
-//! Core of amem: per-project Markdown memory kept in `<project>/.memory/`.
+//! Core of engram: per-project Markdown memory kept in `<project>/.memory/`.
 //!
 //! The Markdown files are the only source of truth. Nothing here keeps a
 //! database: every call reads the folder, so a GUI or an MCP server can sit

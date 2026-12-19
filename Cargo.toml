@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/amem-core", "crates/amem-cli", "crates/amem-app"]
+members = ["crates/engram-core", "crates/engram-cli", "crates/engram-app"]
 resolver = "3"
 
 [workspace.package]

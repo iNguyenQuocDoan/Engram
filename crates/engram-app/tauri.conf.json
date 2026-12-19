@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "amem",
+  "productName": "Engram",
   "version": "0.1.0",
-  "identifier": "dev.amem.desktop",
+  "identifier": "dev.engram.desktop",
   "build": {
     "frontendDist": "ui"
   },
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "amem",
+        "title": "Engram",
         "width": 1200,
         "height": 760,
         "minWidth": 860,

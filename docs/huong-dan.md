@@ -1,0 +1,126 @@
+# Hướng dẫn sử dụng Engram
+
+Engram giữ ghi chú dài hạn cho AI agent (Claude Code, Codex, Cursor...) ngay trong từng dự án. Ghi chú là file Markdown thường nằm trong thư mục `.memory/`. Agent được dặn đọc mục lục trước, rồi chỉ mở những ghi chú cần cho việc đang làm.
+
+Mọi thứ nằm trên máy bạn. Engram không gửi dữ liệu đi đâu và không dùng database.
+
+## Engram thêm gì vào dự án
+
+```
+shop-api/
+  AGENTS.md            có thêm mục "Project memory" chỉ cho agent cách dùng bộ nhớ
+  .memory/
+    INDEX.md           mục lục mọi ghi chú, nhóm theo phân loại (Engram tự viết)
+    quy-uoc-api.md
+    backend/luong-dang-nhap.md
+```
+
+Ngoài hai thứ đó, Engram không đụng vào file nào khác của dự án.
+
+## Cài đặt
+
+Tải hoặc build `engram-app` (xem [README](../README.md#ứng-dụng-desktop)). Trên Windows đó là một file `engram-app.exe`, bấm đúp là chạy, không cần cài.
+
+## Thêm dự án
+
+Bấm **Thêm dự án…** ở cột trái rồi chọn thư mục gốc của dự án. Engram sẽ:
+
+1. tạo thư mục `.memory/` và file `.memory/INDEX.md`;
+2. thêm mục hướng dẫn agent vào `AGENTS.md`, hoặc tạo `AGENTS.md` nếu chưa có;
+3. ghi nhớ dự án vào danh sách để lần sau mở app là thấy.
+
+Thêm lại một dự án đã có không làm mất gì. Engram chỉ làm mới mục lục và mục trong `AGENTS.md`.
+
+## Nhập ghi chú có sẵn
+
+Bấm **Nhập file** để chọn một hoặc nhiều file `.md`, hoặc **Nhập thư mục** để lấy mọi file `.md` trong một thư mục (kể cả thư mục con). Trước khi nhập, bạn có thể gán sẵn phân loại và tag cho cả lô.
+
+Engram không bao giờ ghi đè ghi chú đã có. Sau khi nhập, app chia kết quả thành ba nhóm:
+
+- **Đã nhập**: file đã được chép vào `.memory/`.
+- **Bỏ qua vì trùng nội dung**: nội dung giống hệt một ghi chú đã có (không tính phần phân loại, tag ở đầu file). Không có gì thay đổi.
+- **Bỏ qua vì trùng tên**: đã có ghi chú cùng tên nhưng nội dung khác. Ghi chú cũ được giữ nguyên. Nếu muốn giữ cả hai, bấm **Nhập các file này dưới tên mới**, file mới sẽ có tên như `luong-dang-nhap-2.md`.
+
+Khi nhập thư mục, Engram bỏ qua các thư mục ẩn (`.git`, `.memory`...), `node_modules` và `target`.
+
+## Xem và sửa ghi chú
+
+Bấm vào một ghi chú ở cột giữa để mở nó. Sửa trực tiếp trong khung soạn thảo, rồi bấm **Lưu** hoặc nhấn `Ctrl+S` (`Cmd+S` trên Mac).
+
+![Một ghi chú đang mở](images/ghi-chu.png)
+
+Nếu trong lúc bạn đang sửa, file bị thay đổi ở nơi khác (agent ghi vào, hoặc bạn sửa bằng editor khác), Engram sẽ không lưu đè. App báo "File đã bị sửa ở nơi khác" và cho bạn mở bản đang có trên ổ đĩa. Khi đó những gì bạn vừa gõ sẽ mất, nên hãy chép ra trước nếu cần.
+
+Tạo ghi chú mới bằng **Ghi chú mới**. Đặt tên có dấu `/` để đưa vào thư mục con, ví dụ `quyet-dinh/chon-database`.
+
+## Phân loại và tag
+
+Mỗi ghi chú có một phân loại và nhiều tag. Sửa ở hai ô phía trên khung soạn thảo, tag cách nhau bằng dấu phẩy, rồi bấm **Đổi phân loại**. Nếu ghi chú đang có thay đổi chưa lưu, hãy lưu trước.
+
+Cột trái liệt kê các phân loại và tag kèm số ghi chú. Bấm vào để lọc.
+
+Phân loại và tag được ghi vào đầu file theo dạng mà nhiều công cụ Markdown khác cũng đọc được:
+
+```markdown
+---
+category: quyết định
+tags: [db]
+---
+# Chọn Postgres thay vì MongoDB
+```
+
+Tên phân loại và tag không được chứa các ký tự `, [ ] { } : # " '`.
+
+## Tìm kiếm
+
+Gõ vào ô **Tìm trong ghi chú**. Kết quả là những ghi chú chứa đủ mọi từ bạn gõ, không phân biệt hoa thường. Dưới mỗi kết quả có dòng khớp đầu tiên. Tìm kiếm kết hợp được với bộ lọc phân loại ở cột trái.
+
+## Tìm ghi chú trùng lặp
+
+**Tìm trùng lặp** liệt kê các nhóm ghi chú có nội dung giống hệt nhau trong `.memory/`. Engram không tự xoá gì. Mở từng cái để quyết định giữ cái nào.
+
+## Để agent dùng bộ nhớ
+
+Mục Engram thêm vào `AGENTS.md` dặn agent:
+
+- đọc `.memory/INDEX.md` trước khi làm việc;
+- chỉ mở ghi chú liên quan, không nạp cả thư mục;
+- không sửa hay xoá ghi chú cũ nếu bạn không yêu cầu, muốn ghi thêm thì tạo file mới.
+
+Codex, Cursor và nhiều agent khác tự đọc `AGENTS.md`. **Claude Code** đọc `CLAUDE.md`, nên hãy thêm dòng sau vào `CLAUDE.md` của dự án để nó đọc cả `AGENTS.md`:
+
+```markdown
+@AGENTS.md
+```
+
+Mục lục `INDEX.md` tự cập nhật mỗi khi bạn nhập, sửa hay phân loại trong Engram. Nếu bạn hoặc agent thêm, xoá, đổi tên file trong `.memory/` từ bên ngoài, bấm **Cập nhật INDEX.md và AGENTS.md** ở cột trái để mục lục khớp lại.
+
+Nên commit cả thư mục `.memory/` vào git để người khác trong nhóm và agent của họ dùng chung bộ nhớ.
+
+## Dùng dòng lệnh
+
+Mọi việc trong app đều làm được bằng lệnh `engram`, tiện cho script hoặc cho chính agent gọi:
+
+```sh
+engram init                          # thêm dự án ở thư mục hiện tại
+engram import ~/notes --category api # nhập thư mục
+engram search token hết hạn          # tìm kiếm
+engram tag luong-dang-nhap --add security
+engram sync                          # cập nhật INDEX.md và AGENTS.md
+```
+
+Danh sách đầy đủ ở [README](../README.md#các-lệnh).
+
+## Câu hỏi thường gặp
+
+**Xoá hoặc đổi tên ghi chú thế nào?**
+Xoá hoặc đổi tên file trong `.memory/` bằng trình quản lý file, rồi bấm **Cập nhật INDEX.md và AGENTS.md**.
+
+**Một dự án hiện "mất thư mục".**
+Thư mục dự án đã bị chuyển hoặc xoá. Bấm vào dự án khác, chọn **Bỏ dự án khỏi danh sách**, rồi **Thêm dự án…** ở vị trí mới. Bỏ khỏi danh sách không xoá file nào.
+
+**Báo lỗi "AGENTS.md has `<!-- engram:start -->` but no `<!-- engram:end -->`".**
+Dòng đánh dấu cuối của mục Engram trong `AGENTS.md` đã bị xoá. Engram dừng lại để không xoá nhầm nội dung của bạn. Mở `AGENTS.md`, xoá phần còn sót của mục "Project memory" hoặc thêm lại dòng `<!-- engram:end -->`, rồi thử lại.
+
+**Danh sách dự án lưu ở đâu?**
+Trong file `workspaces.tsv` ở `%APPDATA%\engram\` (Windows), `~/Library/Application Support/engram/` (macOS) hoặc `~/.config/engram/` (Linux).

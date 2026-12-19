@@ -1,18 +1,18 @@
 [package]
-name = "amem-app"
-description = "Desktop app for amem-core"
+name = "engram-app"
+description = "Desktop app for engram-core"
 version.workspace = true
 edition.workspace = true
 
 [[bin]]
-name = "amem-app"
+name = "engram-app"
 path = "src/main.rs"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-amem-core = { path = "../amem-core" }
+engram-core = { path = "../engram-core" }
 anyhow = "1"
 serde = { version = "1", features = ["derive"] }
 tauri = { version = "2", features = [] }

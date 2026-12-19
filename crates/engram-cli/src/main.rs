@@ -1,8 +1,8 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use amem_core::registry::{self, Registry};
-use amem_core::{
+use engram_core::registry::{self, Registry};
+use engram_core::{
     AGENTS_FILE, Doc, INDEX_FILE, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, Workspace,
 };
 use anyhow::{Context, Result, bail};
@@ -10,9 +10,9 @@ use clap::{Parser, Subcommand};
 
 /// Markdown memory for AI agents, kept in each project's .memory/ folder.
 #[derive(Parser)]
-#[command(name = "amem", version)]
+#[command(name = "engram", version)]
 struct Cli {
-    /// Workspace name from `amem workspace list` (default: the project around the current folder)
+    /// Workspace name from `engram workspace list` (default: the project around the current folder)
     #[arg(short, long, global = true)]
     workspace: Option<String>,
     #[command(subcommand)]
@@ -102,7 +102,7 @@ fn main() -> Result<()> {
 }
 
 fn home() -> Result<PathBuf> {
-    registry::default_home().context("cannot find a config folder; set AMEM_HOME")
+    registry::default_home().context("cannot find a config folder; set ENGRAM_HOME")
 }
 
 fn registry() -> Result<Registry> {
@@ -115,7 +115,7 @@ fn open(name: Option<&str>) -> Result<Workspace> {
             let reg = registry()?;
             let path = reg
                 .find(name)
-                .with_context(|| format!("no workspace named {name:?}; see `amem workspace list`"))?;
+                .with_context(|| format!("no workspace named {name:?}; see `engram workspace list`"))?;
             Workspace::open(path)
         }
         None => Workspace::discover(&std::env::current_dir()?),
@@ -137,7 +137,7 @@ fn workspace(cmd: WorkspaceCmd) -> Result<()> {
     match cmd {
         WorkspaceCmd::List => {
             if reg.entries().is_empty() {
-                println!("no workspaces yet; run `amem init` in a project");
+                println!("no workspaces yet; run `engram init` in a project");
             }
             for e in reg.entries() {
                 let missing = if e.path.join(MEMORY_DIR).is_dir() { "" } else { "  (missing)" };
@@ -198,7 +198,7 @@ fn run(cmd: Cmd, ws: Workspace) -> Result<()> {
         Cmd::Edit { note } => {
             let path = ws.path_of(&note)?;
             if !path.is_file() {
-                bail!("no note {note:?}; see `amem list`");
+                bail!("no note {note:?}; see `engram list`");
             }
             open_editor(&path)?;
             ws.write_index()?;

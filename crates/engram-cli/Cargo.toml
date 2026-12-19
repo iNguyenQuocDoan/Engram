@@ -1,14 +1,14 @@
 [package]
-name = "amem-cli"
-description = "Command line for amem-core"
+name = "engram-cli"
+description = "Command line for engram-core"
 version.workspace = true
 edition.workspace = true
 
 [[bin]]
-name = "amem"
+name = "engram"
 path = "src/main.rs"
 
 [dependencies]
-amem-core = { path = "../amem-core" }
+engram-core = { path = "../engram-core" }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }

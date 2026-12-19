@@ -22,9 +22,9 @@ pub struct Registry {
     entries: Vec<Entry>,
 }
 
-/// `AMEM_HOME`, otherwise the platform config folder plus `amem`.
+/// `ENGRAM_HOME`, otherwise the platform config folder plus `engram`.
 pub fn default_home() -> Option<PathBuf> {
-    if let Some(home) = std::env::var_os("AMEM_HOME") {
+    if let Some(home) = std::env::var_os("ENGRAM_HOME") {
         return Some(home.into());
     }
     let home = || std::env::var_os("HOME").map(PathBuf::from);
@@ -37,7 +37,7 @@ pub fn default_home() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| home().map(|h| h.join(".config")))
     };
-    base.map(|b| b.join("amem"))
+    base.map(|b| b.join("engram"))
 }
 
 /// Sets up `.memory/` in `root` and registers it under `name`, or under the

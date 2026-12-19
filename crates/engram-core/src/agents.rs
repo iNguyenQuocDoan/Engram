@@ -1,10 +1,10 @@
-//! The section amem keeps in the project's AGENTS.md, between two markers.
+//! The section engram keeps in the project's AGENTS.md, between two markers.
 //! Text outside the markers belongs to the user and is never changed.
 
 use anyhow::{Result, bail};
 
-pub const START: &str = "<!-- amem:start -->";
-pub const END: &str = "<!-- amem:end -->";
+pub const START: &str = "<!-- engram:start -->";
+pub const END: &str = "<!-- engram:end -->";
 
 const BODY: &str = "\
 ## Project memory
@@ -13,7 +13,7 @@ This project keeps long-term notes as Markdown files in `.memory/`.
 
 - Before a task, read `.memory/INDEX.md`. It lists every note, grouped by category.
 - Open only the notes that relate to the task. Do not load the whole folder.
-- To look something up by keyword, run `amem search <words>` or search `.memory/` directly.
+- To look something up by keyword, run `engram search <words>` or search `.memory/` directly.
 - Do not edit, rename or delete files in `.memory/` unless the user asks. To save something new, add a new file instead of changing an old one.
 ";
 
@@ -21,7 +21,7 @@ pub fn block() -> String {
     format!("{START}\n{BODY}{END}")
 }
 
-/// Returns AGENTS.md with the amem section added or refreshed.
+/// Returns AGENTS.md with the engram section added or refreshed.
 pub fn upsert(existing: Option<&str>) -> Result<String> {
     let block = block();
     let Some(text) = existing.filter(|t| !t.trim().is_empty()) else {

@@ -1,5 +1,5 @@
 [package]
-name = "amem-core"
+name = "engram-core"
 description = "Markdown memory store for AI agents: workspaces, import, search, classification"
 version.workspace = true
 edition.workspace = true

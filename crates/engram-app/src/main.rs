@@ -3,8 +3,8 @@
 
 use std::path::PathBuf;
 
-use amem_core::registry::{self, Registry};
-use amem_core::{Doc, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, SearchResult, Workspace};
+use engram_core::registry::{self, Registry};
+use engram_core::{Doc, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, SearchResult, Workspace};
 use anyhow::Context;
 use serde::Serialize;
 
@@ -16,7 +16,7 @@ fn reply<T>(f: impl FnOnce() -> anyhow::Result<T>) -> Reply<T> {
 }
 
 fn home() -> anyhow::Result<PathBuf> {
-    registry::default_home().context("cannot find a config folder; set AMEM_HOME")
+    registry::default_home().context("cannot find a config folder; set ENGRAM_HOME")
 }
 
 fn open(project: &str) -> anyhow::Result<Workspace> {
@@ -125,5 +125,5 @@ fn main() {
             sync
         ])
         .run(tauri::generate_context!())
-        .expect("failed to start amem");
+        .expect("failed to start Engram");
 }
