@@ -1,170 +1,127 @@
 # Engram
 
-Công cụ quản lý bộ nhớ cho AI agent (Claude Code, Codex, Cursor...), viết bằng Rust.
+English | [Tiếng Việt](README.vi.md)
 
-Mỗi project giữ bộ nhớ của mình trong thư mục `.memory/` dưới dạng file Markdown thường. Không có database: file `.md` là nguồn dữ liệu duy nhất. Có thể đọc, sửa, commit bằng git hay xóa bộ nhớ mà không cần Engram.
+Local, Markdown-based long-term memory for AI coding agents such as Claude Code, Codex and Cursor. Written in Rust, with a desktop app, a CLI and an MCP server.
 
-![Engram đang mở một ghi chú](docs/images/ghi-chu.png)
+Each project keeps its memory as plain Markdown files in a `.memory/` folder, next to the code. Engram has no database and no cloud service. The files are the only source of truth, so you can read them, edit them, review them in pull requests and commit them like any other file.
 
-Có hai cách dùng: ứng dụng desktop `engram-app` và dòng lệnh `engram`. Cả hai đọc ghi cùng các file, dùng chung danh sách dự án.
+![Engram desktop app with a note open](docs/images/ghi-chu.png)
 
-Hướng dẫn sử dụng từng bước: [docs/huong-dan.md](docs/huong-dan.md).
+## What it does
 
-Viết cho Windows, macOS và Linux. Hiện mới chạy thử trên Windows 11.
+- **One memory per project.** `engram init` creates `.memory/` and an `INDEX.md` that lists every note by category.
+- **Tells your agent how to use it.** Engram adds a short section to `AGENTS.md` that tells the agent to read the index first, then open only the notes it needs.
+- **Imports your existing notes** from single `.md` files or whole folders, and never overwrites a note. Identical content is reported as a duplicate. A different note under the same name is reported as a conflict, and you can keep both.
+- **Categories and tags** live in the note's own YAML frontmatter, so other Markdown tools can read them too.
+- **Search** finds the notes that contain every word you type, case-insensitive.
+- **MCP server** (`engram mcp`) lets agents list, search, read and create notes directly. There is no tool to edit or delete, so an agent cannot rewrite old memory through it.
+- **Project template**: notes you put in the template are copied into every new project.
+- **Watches the files.** The app refreshes the list and the index when an agent or another editor changes `.memory/`.
 
-## Ứng dụng desktop
+## Install
 
-```sh
-cargo build --release -p engram-app
-```
-
-File chạy nằm ở `target/release/engram-app.exe` (Windows) hoặc `target/release/engram-app` (macOS, Linux). Đây là một file duy nhất, có thể chép đi đâu cũng được.
-
-Yêu cầu khi build:
-
-- Windows: WebView2, có sẵn trên Windows 10/11.
-- macOS: Xcode Command Line Tools.
-- Linux: `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev` (tên gói trên Debian/Ubuntu).
-
-Trong app:
-
-- **Thêm dự án…** chọn thư mục dự án. Engram tạo `.memory/` và thêm mục hướng dẫn vào `AGENTS.md`.
-- **Nhập file** / **Nhập thư mục** chọn file `.md`, có thể gán phân loại và tag. Sau khi nhập, app báo rõ file nào đã nhập, file nào bị bỏ qua vì trùng nội dung hay trùng tên. File trùng tên có thể nhập lại dưới tên mới bằng một nút bấm.
-- Bấm vào ghi chú để xem và sửa. `Ctrl+S` để lưu. Nếu file đã bị sửa ở nơi khác (bởi agent, editor khác) kể từ lúc mở, app không lưu đè mà cho mở bản trên ổ đĩa.
-- Cột trái lọc theo phân loại và tag. Ô tìm kiếm tìm ghi chú chứa đủ mọi từ.
-- **Tìm trùng lặp** liệt kê các ghi chú có nội dung giống nhau.
-
-Muốn tạo bộ cài (`.msi`, `.dmg`, `.deb`...) thì cài Tauri CLI rồi build:
+You need Rust 1.85 or newer.
 
 ```sh
-cargo install tauri-cli --version "^2"
-cd crates/engram-app
-cargo tauri build
+git clone https://github.com/iNguyenQuocDoan/Engram.git
+cd Engram
+cargo install --path crates/engram-cli      # the `engram` command, includes the MCP server
+cargo build --release -p engram-app         # the desktop app: target/release/engram-app(.exe)
 ```
 
-## Dòng lệnh
+To build the desktop app you need WebView2 on Windows (it ships with Windows 10 and 11), the Xcode Command Line Tools on macOS, or `libwebkit2gtk-4.1-dev`, `libgtk-3-dev` and `librsvg2-dev` on Debian or Ubuntu. Engram is written for Windows, macOS and Linux, but so far it has only been tested on Windows 11.
 
-Cần Rust 1.85 trở lên (edition 2024).
-
-```sh
-cargo install --path crates/engram-cli
-```
-
-Lệnh `engram` được cài vào `~/.cargo/bin`.
-
-## Bắt đầu nhanh
+## Quick start
 
 ```sh
 cd my-project
-engram init                                  # tạo .memory/, INDEX.md và thêm mục vào AGENTS.md
-engram import ~/notes/auth.md                # nhập một file
-engram import ~/notes/backend --category api # nhập cả thư mục, gán category
-engram list
-engram search token hết hạn
+engram init                                   # .memory/, INDEX.md and the AGENTS.md section
+engram import ~/notes/backend --category api  # bring in existing notes
+engram search token expiry
 ```
 
-## Sau khi `init`, project có gì
+After `init` the project contains:
 
 ```
 my-project/
-  AGENTS.md          mục "Project memory" nằm giữa <!-- engram:start --> và <!-- engram:end -->
+  AGENTS.md        a "Project memory" section between <!-- engram:start --> and <!-- engram:end -->
   .memory/
-    INDEX.md         danh sách mọi ghi chú, nhóm theo category (engram tự tạo lại)
-    auth.md
-    backend/db.md
+    INDEX.md       every note, grouped by category (rewritten by Engram)
+    backend/auth.md
 ```
 
-`AGENTS.md` hướng dẫn agent đọc `INDEX.md` trước, rồi chỉ mở những ghi chú liên quan đến việc đang làm, không nạp cả thư mục. Phần nằm ngoài hai dấu đánh dấu là của bạn, Engram không động vào. Nếu `AGENTS.md` chưa có thì Engram tạo mới.
+Engram changes nothing in `AGENTS.md` outside its own markers.
 
-## Các lệnh
+## Connect an agent over MCP
 
-| Lệnh | Việc làm |
-|------|----------|
-| `engram init [PATH] [--name N]` | Tạo `.memory/`, ghi `INDEX.md`, thêm mục vào `AGENTS.md`, đăng ký workspace. Chạy lại không sao. |
-| `engram workspace list` | Liệt kê các workspace đã đăng ký. `(missing)` nghĩa là thư mục không còn. |
-| `engram workspace remove N` | Bỏ đăng ký. File trong project giữ nguyên. |
-| `engram import PATH... [--category C] [--tag T]... [--keep-both]` | Nhập file `.md` hoặc mọi file `.md` trong thư mục. |
-| `engram list [--category C] [--tag T]` | Liệt kê ghi chú. |
-| `engram show NOTE` | In nội dung ghi chú. |
-| `engram edit NOTE` | Mở ghi chú bằng `$VISUAL` hoặc `$EDITOR`. Nếu không đặt thì dùng `notepad` trên Windows, `vi` trên hệ khác. |
-| `engram search WORD... [--category C]` | Tìm ghi chú chứa đủ mọi từ (không phân biệt hoa thường), in các dòng khớp. |
-| `engram tag NOTE [--category C \| --clear-category] [--add T]... [--remove T]...` | Đổi category và tag. |
-| `engram dupes` | Liệt kê các ghi chú trong `.memory/` có nội dung giống nhau. |
-| `engram sync` | Tạo lại `INDEX.md` và mục trong `AGENTS.md`. Chạy sau khi sửa file bằng tay. |
-
-`NOTE` là đường dẫn bên trong `.memory/`, có hoặc không có đuôi `.md`: `auth`, `backend/db.md`, `.memory/backend/db.md` đều được.
-
-Mặc định engram tìm workspace từ thư mục hiện tại đi lên. Có thể dùng `-w NAME` để chọn workspace đã đăng ký từ bất kỳ đâu:
+Claude Code, from the project folder:
 
 ```sh
-engram -w my-project search postgres
+claude mcp add engram -- engram mcp
 ```
 
-## Nhập file và chống ghi đè
+To share the setup with your team, add a `.mcp.json` file at the project root. Cursor reads the same format from `.cursor/mcp.json`:
 
-`import` không bao giờ ghi đè một ghi chú đã có:
-
-- **duplicate**: nội dung đã có trong bộ nhớ (so phần thân, bỏ qua frontmatter và khác biệt CRLF/LF). File bị bỏ qua.
-- **conflict**: trùng tên với ghi chú đã có nhưng nội dung khác. File bị bỏ qua, ghi chú cũ giữ nguyên. Thêm `--keep-both` để nhập file đó dưới tên mới (`note-2.md`, `note-3.md`...).
-
-Khi nhập thư mục, cấu trúc thư mục con được giữ nguyên. Các thư mục ẩn (`.git`, `.memory`...), `node_modules` và `target` bị bỏ qua. Nếu có một nguồn không hợp lệ (không phải `.md`, không đọc được dạng UTF-8) thì cả lần nhập dừng trước khi ghi bất kỳ file nào.
-
-Không có `--category` hay `--tag` thì file được chép nguyên từng byte.
-
-## Phân loại
-
-Category và tag nằm trong frontmatter YAML của chính file:
-
-```markdown
----
-category: decisions
-tags: [db, postgres]
----
-# Chọn Postgres
-...
+```json
+{
+  "mcpServers": {
+    "engram": { "command": "engram", "args": ["mcp"] }
+  }
+}
 ```
 
-engram chỉ đọc và ghi hai khóa `category` và `tags`. Mọi dòng frontmatter khác được giữ nguyên. Tag dạng danh sách nhiều dòng (`tags:` rồi `- a`) cũng đọc được. Khi ghi lại, engram đổi sang dạng `[a, b]`.
+For Codex, add this to `~/.codex/config.toml`:
 
-Category và tag không được chứa `, [ ] { } : # " '` và không được bắt đầu bằng ký tự đặc biệt của YAML. Nhờ vậy frontmatter luôn còn là YAML hợp lệ.
+```toml
+[mcp_servers.engram]
+command = "engram"
+args = ["mcp"]
+```
 
-## Cấu hình
+The server finds the project from the folder the agent starts it in. If the agent starts it somewhere else, pass `engram mcp --root /path/to/project`.
 
-Danh sách workspace là file `workspaces.tsv` nằm trong:
+Claude Code reads `CLAUDE.md`, not `AGENTS.md`. Add the line `@AGENTS.md` to `CLAUDE.md` so it also sees Engram's instructions.
 
-- Windows: `%APPDATA%\engram\`
-- macOS: `~/Library/Application Support/engram/`
-- Linux: `$XDG_CONFIG_HOME/engram/` hoặc `~/.config/engram/`
+## Commands
 
-Đặt biến `ENGRAM_HOME` để dùng thư mục khác.
+| Command | What it does |
+|---------|--------------|
+| `engram init [PATH] [--name N]` | Set up `.memory/`, the index and the `AGENTS.md` section, register the project, and copy in the template for a new project |
+| `engram import PATH... [--category C] [--tag T]... [--keep-both]` | Import `.md` files or folders without overwriting anything |
+| `engram list [--category C] [--tag T]` | List notes |
+| `engram show NOTE` / `engram edit NOTE` | Print a note, or open it in `$VISUAL` or `$EDITOR` |
+| `engram search WORD... [--category C]` | Find notes that contain every word |
+| `engram tag NOTE [--category C \| --clear-category] [--add T]... [--remove T]...` | Change a note's category and tags |
+| `engram dupes` | List notes with identical content |
+| `engram sync` | Rebuild `INDEX.md` and the `AGENTS.md` section after editing files by hand |
+| `engram mcp [--root PATH]` | Run the MCP server over stdio |
+| `engram workspace list` / `remove N` | List registered projects, or forget one (its files stay where they are) |
 
-Muốn dùng VS Code để sửa trên Windows: `$env:EDITOR = "code.cmd --wait"`.
+Use `-w NAME` to work on a registered project from anywhere, or `-w @template` to edit the template.
 
-## Cấu trúc mã nguồn
+## How it is built
 
 ```
 crates/
-  engram-core/   thư viện: Workspace, import, search, phân loại, registry, AGENTS.md
-    src/workspace.rs    thao tác trên .memory/
-    src/frontmatter.rs  đọc/ghi category và tags
-    src/agents.rs       mục engram trong AGENTS.md
-    src/registry.rs     danh sách workspace
-  engram-cli/    binary `engram`, chỉ phân tích tham số rồi gọi engram-core
-  engram-app/    ứng dụng Tauri 2
-    src/main.rs  các lệnh Tauri, mỗi lệnh gọi thẳng một hàm của engram-core
-    ui/          HTML, CSS, JS thuần, không cần Node hay bundler
+  engram-core/   library: workspace, import, search, frontmatter, registry, AGENTS.md section
+  engram-cli/    the `engram` binary, including the MCP server (src/mcp.rs, plain JSON-RPC, no SDK)
+  engram-app/    Tauri 2 desktop app; the UI is plain HTML, CSS and JS with no build step
 ```
 
-Toàn bộ logic nằm ở `engram-core`. CLI và app chỉ là lớp mỏng. Một MCP server sau này cũng chỉ cần thêm một crate mới phụ thuộc vào `engram-core` và gọi cùng các hàm `Workspace::docs`, `read`, `create`, `save`, `import`, `search`, `classify`, `duplicates`, `sync`. Vì mỗi lần gọi đều đọc thẳng từ thư mục, không có cache nào bị lệch khi người dùng hoặc agent sửa file bên ngoài.
-
-## Chạy test
+All the logic lives in `engram-core`. The CLI, the MCP server and the app are thin layers over it. Every call reads the folder again, so nothing goes stale when files change outside Engram.
 
 ```sh
 cargo test
 ```
 
-## Giới hạn hiện tại
+## Limits
 
-- Mỗi lệnh đọc lại toàn bộ `.memory/`. Với vài nghìn ghi chú vẫn nhanh. Nếu lớn hơn nhiều thì cần thêm index.
-- Tìm kiếm là so khớp chuỗi con, chưa xếp hạng theo độ liên quan.
-- Tiêu đề lấy từ dòng `# ` đầu tiên của thân file, nếu không có thì lấy tên file.
+- Every command reads the whole `.memory/` folder. This stays fast up to a few thousand notes.
+- Search matches substrings and does not rank results.
+- The app's interface is in Vietnamese.
+
+## Documentation
+
+- [User guide, in Vietnamese](docs/huong-dan.md)
+- [README in Vietnamese](README.vi.md)

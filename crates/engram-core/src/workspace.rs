@@ -240,6 +240,29 @@ impl Workspace {
         Ok(doc_from(&id_of(path.strip_prefix(self.memory_dir())?), content))
     }
 
+    /// Copies every note of `other` that this workspace does not have yet.
+    /// Existing notes are never replaced. Returns how many were copied.
+    pub fn copy_notes_from(&self, other: &Workspace) -> Result<usize> {
+        let mut copied = 0;
+        for (id, text) in other.load_all()? {
+            let path = self.path_of(&id)?;
+            if path.exists() {
+                continue;
+            }
+            if let Some(dir) = path.parent() {
+                fs::create_dir_all(dir)?;
+            }
+            fs::File::create_new(&path)
+                .and_then(|mut f| f.write_all(text.as_bytes()))
+                .with_context(|| format!("cannot write {}", path.display()))?;
+            copied += 1;
+        }
+        if copied > 0 {
+            self.write_index()?;
+        }
+        Ok(copied)
+    }
+
     /// Replaces a note's text, but only if the file still holds `expected`,
     /// so a change made outside the editor is never lost.
     pub fn save(&self, id: &str, expected: &str, content: &str) -> Result<Doc> {

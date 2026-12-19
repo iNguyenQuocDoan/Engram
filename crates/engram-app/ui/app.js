@@ -11,6 +11,7 @@ const { invoke } = window.__TAURI__.core;
 const dialog = window.__TAURI__.dialog;
 
 const UNCATEGORIZED = { kind: 'none' };
+const TEMPLATE = '@template';
 
 const state = {
   projects: [],
@@ -107,25 +108,48 @@ function renderProjects() {
       onclick: () => openProject(p.name),
     }, h('span', {}, p.name), !p.exists && h('span', { class: 'count' }, 'mất thư mục')),
   )));
+  $('open-template').setAttribute('aria-current', String(state.project === TEMPLATE));
 }
 
 async function openProject(name, force = false) {
   if (!force && name === state.project) return;
   if (!(await confirmLeave())) return;
+  const isTemplate = name === TEMPLATE;
   state.project = name;
   state.filter = null;
   state.query = '';
   state.results = null;
   state.note = null;
-  localStorage.setItem('project', name);
+  if (!isTemplate) localStorage.setItem('project', name);
   $('search').value = '';
   for (const id of ['search', 'new-note', 'import-files', 'import-folder', 'find-dupes']) $(id).disabled = false;
-  const project = state.projects.find((p) => p.name === name);
-  $('project-path').textContent = project?.path ?? '';
+  const path = isTemplate ? await call('template_path') : state.projects.find((p) => p.name === name)?.path;
+  $('project-path').textContent = path ?? '';
+  $('sync').hidden = isTemplate;
+  $('forget').hidden = isTemplate;
   $('project-info').hidden = false;
   renderProjects();
   await loadNotes();
   showHome();
+  await call('watch', { project: name });
+}
+
+// Fired by the app when files in the open project's .memory/ change on disk.
+async function onMemoryChanged() {
+  if (!state.project) return;
+  await loadNotes();
+  if (!state.note || isDirty() || !$('editor')) return;
+  const { id } = state.note;
+  try {
+    const text = await invoke('read_note', { project: state.project, id });
+    if (text === state.note.original) return;
+    state.note = { id, original: text, doc: state.notes.find((d) => d.id === id) ?? state.note.doc };
+    renderEditor();
+    say(`${id} vừa được sửa ở nơi khác. Đang hiện bản mới.`);
+  } catch {
+    say(`${id} đã bị xoá hoặc đổi tên ở nơi khác.`, 'error');
+    showHome();
+  }
 }
 
 function showNoProject() {
@@ -144,9 +168,9 @@ function showNoProject() {
 async function addProject() {
   const folder = await dialog.open({ directory: true, title: 'Chọn thư mục dự án' });
   if (!folder) return;
-  const name = await call('add_project', { path: folder });
+  const { name, copied } = await call('add_project', { path: folder });
   await loadProjects(name);
-  say(`Đã thêm dự án ${name}.`, 'ok');
+  say(copied ? `Đã thêm dự án ${name}, kèm ${copied} ghi chú từ mẫu.` : `Đã thêm dự án ${name}.`, 'ok');
 }
 
 async function forgetProject() {
@@ -356,6 +380,17 @@ function showHome() {
   state.note = null;
   renderNotes();
   const empty = state.notes.length === 0;
+  if (state.project === TEMPLATE) {
+    $('pane').replaceChildren(h('div', { class: 'view' },
+      h('h1', {}, 'Mẫu cho dự án mới'),
+      h('p', {}, 'Khi bạn thêm một dự án chưa có thư mục .memory/, các ghi chú ở đây được chép vào đó. Dự án đã có .memory/ không bị ảnh hưởng. Sửa, thêm, xoá ghi chú mẫu như ghi chú thường.'),
+      h('div', { class: 'row' },
+        h('button', { onclick: showNewNote }, 'Ghi chú mới'),
+        h('button', { onclick: () => pickImport(false) }, 'Nhập file'),
+      ),
+    ));
+    return;
+  }
   $('pane').replaceChildren(h('div', { class: 'view' },
     h('h1', {}, empty ? 'Dự án này chưa có ghi chú' : 'Chọn một ghi chú để xem và sửa'),
     h('p', {}, empty
@@ -501,5 +536,7 @@ $('new-note').addEventListener('click', showNewNote);
 $('import-files').addEventListener('click', () => pickImport(false));
 $('import-folder').addEventListener('click', () => pickImport(true));
 $('find-dupes').addEventListener('click', showDuplicates);
+$('open-template').addEventListener('click', () => openProject(TEMPLATE));
+window.__TAURI__.event.listen('memory-changed', onMemoryChanged);
 
 loadProjects();

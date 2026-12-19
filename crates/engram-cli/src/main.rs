@@ -8,11 +8,14 @@ use engram_core::{
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
+mod mcp;
+
 /// Markdown memory for AI agents, kept in each project's .memory/ folder.
 #[derive(Parser)]
 #[command(name = "engram", version)]
 struct Cli {
-    /// Workspace name from `engram workspace list` (default: the project around the current folder)
+    /// Workspace name from `engram workspace list`, or @template for the notes
+    /// new projects start with (default: the project around the current folder)
     #[arg(short, long, global = true)]
     workspace: Option<String>,
     #[command(subcommand)]
@@ -83,6 +86,12 @@ enum Cmd {
     Dupes,
     /// Rebuild .memory/INDEX.md and the AGENTS.md section
     Sync,
+    /// Serve the project's memory to AI agents over MCP (stdio)
+    Mcp {
+        /// Project folder (default: the folder the agent starts the server in)
+        #[arg(long)]
+        root: Option<PathBuf>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -97,6 +106,7 @@ fn main() -> Result<()> {
     match cli.cmd {
         Cmd::Init { path, name } => init(path, name),
         Cmd::Workspace { cmd } => workspace(cmd),
+        Cmd::Mcp { root } => mcp::serve(root.map_or_else(std::env::current_dir, Ok)?),
         cmd => run(cmd, open(cli.workspace.as_deref())?),
     }
 }
@@ -111,13 +121,8 @@ fn registry() -> Result<Registry> {
 
 fn open(name: Option<&str>) -> Result<Workspace> {
     match name {
-        Some(name) => {
-            let reg = registry()?;
-            let path = reg
-                .find(name)
-                .with_context(|| format!("no workspace named {name:?}; see `engram workspace list`"))?;
-            Workspace::open(path)
-        }
+        Some(name) => registry::open_workspace(&home()?, name)
+            .context("see `engram workspace list` for the registered names"),
         None => Workspace::discover(&std::env::current_dir()?),
     }
 }
@@ -127,8 +132,11 @@ fn init(path: Option<PathBuf>, name: Option<String>) -> Result<()> {
         Some(p) => p,
         None => std::env::current_dir()?,
     };
-    let (name, ws) = registry::init_project(&home()?, &root, name)?;
+    let (name, ws, copied) = registry::init_project(&home()?, &root, name)?;
     println!("workspace {name:?} ready at {}", ws.memory_dir().display());
+    if copied > 0 {
+        println!("added {copied} notes from the template (edit it with `engram -w @template ...`)");
+    }
     Ok(())
 }
 
@@ -242,7 +250,7 @@ fn run(cmd: Cmd, ws: Workspace) -> Result<()> {
             ws.sync()?;
             println!("updated {MEMORY_DIR}/{INDEX_FILE} and {AGENTS_FILE} in {}", ws.root().display());
         }
-        Cmd::Init { .. } | Cmd::Workspace { .. } => unreachable!("handled in main"),
+        Cmd::Init { .. } | Cmd::Workspace { .. } | Cmd::Mcp { .. } => unreachable!("handled in main"),
     }
     Ok(())
 }

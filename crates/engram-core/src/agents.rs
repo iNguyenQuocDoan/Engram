@@ -13,7 +13,7 @@ This project keeps long-term notes as Markdown files in `.memory/`.
 
 - Before a task, read `.memory/INDEX.md`. It lists every note, grouped by category.
 - Open only the notes that relate to the task. Do not load the whole folder.
-- To look something up by keyword, run `engram search <words>` or search `.memory/` directly.
+- If the `engram` MCP server is connected, use its tools (`list_notes`, `search_notes`, `read_note`, `create_note`). Otherwise run `engram search <words>` or search `.memory/` directly.
 - Do not edit, rename or delete files in `.memory/` unless the user asks. To save something new, add a new file instead of changing an old one.
 ";
 

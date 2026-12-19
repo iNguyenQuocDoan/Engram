@@ -2,11 +2,21 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::path::PathBuf;
+use std::sync::Mutex;
+use std::sync::mpsc;
+use std::time::Duration;
 
-use engram_core::registry::{self, Registry};
-use engram_core::{Doc, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, SearchResult, Workspace};
 use anyhow::Context;
+use engram_core::registry::{self, Registry};
+use engram_core::{
+    Doc, INDEX_FILE, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, SearchResult, Workspace,
+};
+use notify::{EventKind, RecursiveMode, Watcher};
 use serde::Serialize;
+use tauri::Emitter;
+
+/// Watches the open project's `.memory/`; replacing it stops the old one.
+struct MemoryWatch(Mutex<Option<notify::RecommendedWatcher>>);
 
 /// Commands return errors as text the window can show as-is.
 type Reply<T> = Result<T, String>;
@@ -20,9 +30,7 @@ fn home() -> anyhow::Result<PathBuf> {
 }
 
 fn open(project: &str) -> anyhow::Result<Workspace> {
-    let reg = Registry::load(&home()?)?;
-    let path = reg.find(project).with_context(|| format!("no project named {project:?}"))?;
-    Workspace::open(path)
+    registry::open_workspace(&home()?, project)
 }
 
 #[derive(Serialize)]
@@ -48,9 +56,56 @@ async fn projects() -> Reply<Vec<Project>> {
     })
 }
 
+#[derive(Serialize)]
+struct Added {
+    name: String,
+    /// Notes copied from the template.
+    copied: usize,
+}
+
 #[tauri::command]
-async fn add_project(path: PathBuf) -> Reply<String> {
-    reply(|| Ok(registry::init_project(&home()?, &path, None)?.0))
+async fn add_project(path: PathBuf) -> Reply<Added> {
+    reply(|| {
+        let (name, _, copied) = registry::init_project(&home()?, &path, None)?;
+        Ok(Added { name, copied })
+    })
+}
+
+/// Folder holding the template, created with starter notes if missing.
+#[tauri::command]
+async fn template_path() -> Reply<PathBuf> {
+    reply(|| Ok(registry::template(&home()?)?.root().to_path_buf()))
+}
+
+/// Starts watching a project's notes. On any change made outside the app
+/// (an agent, another editor), INDEX.md is rebuilt and the window is told
+/// with a `memory-changed` event.
+#[tauri::command]
+async fn watch(app: tauri::AppHandle, state: tauri::State<'_, MemoryWatch>, project: String) -> Reply<()> {
+    reply(|| {
+        let ws = open(&project)?;
+        let (tx, rx) = mpsc::channel();
+        let mut watcher = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
+            let Ok(event) = res else { return };
+            let changes = matches!(event.kind, EventKind::Create(_) | EventKind::Modify(_) | EventKind::Remove(_));
+            // Skip our own INDEX.md rewrites, or each one would trigger the next.
+            if changes && event.paths.iter().any(|p| !p.ends_with(INDEX_FILE)) {
+                let _ = tx.send(());
+            }
+        })?;
+        watcher.watch(&ws.memory_dir(), RecursiveMode::Recursive)?;
+        // Ends when the watcher is replaced: dropping it drops `tx`.
+        std::thread::spawn(move || {
+            while rx.recv().is_ok() {
+                // Act once per burst of changes, not once per file event.
+                while rx.recv_timeout(Duration::from_millis(300)).is_ok() {}
+                let _ = ws.write_index();
+                let _ = app.emit("memory-changed", ());
+            }
+        });
+        *state.0.lock().map_err(|_| anyhow::anyhow!("watcher lock poisoned"))? = Some(watcher);
+        Ok(())
+    })
 }
 
 #[tauri::command]
@@ -110,9 +165,12 @@ async fn sync(project: String) -> Reply<()> {
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(MemoryWatch(Mutex::new(None)))
         .invoke_handler(tauri::generate_handler![
             projects,
             add_project,
+            template_path,
+            watch,
             forget_project,
             notes,
             read_note,

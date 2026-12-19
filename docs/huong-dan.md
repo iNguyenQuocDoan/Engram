@@ -19,17 +19,26 @@ Ngoài hai thứ đó, Engram không đụng vào file nào khác của dự án
 
 ## Cài đặt
 
-Tải hoặc build `engram-app` (xem [README](../README.md#ứng-dụng-desktop)). Trên Windows đó là một file `engram-app.exe`, bấm đúp là chạy, không cần cài.
+Tải hoặc build `engram-app` (xem [README](../README.vi.md#ứng-dụng-desktop)). Trên Windows đó là một file `engram-app.exe`, bấm đúp là chạy, không cần cài.
 
 ## Thêm dự án
 
 Bấm **Thêm dự án…** ở cột trái rồi chọn thư mục gốc của dự án. Engram sẽ:
 
 1. tạo thư mục `.memory/` và file `.memory/INDEX.md`;
-2. thêm mục hướng dẫn agent vào `AGENTS.md`, hoặc tạo `AGENTS.md` nếu chưa có;
-3. ghi nhớ dự án vào danh sách để lần sau mở app là thấy.
+2. chép các ghi chú trong **Mẫu cho dự án mới** vào `.memory/`, nếu dự án chưa có thư mục này;
+3. thêm mục hướng dẫn agent vào `AGENTS.md`, hoặc tạo `AGENTS.md` nếu chưa có;
+4. ghi nhớ dự án vào danh sách để lần sau mở app là thấy.
 
-Thêm lại một dự án đã có không làm mất gì. Engram chỉ làm mới mục lục và mục trong `AGENTS.md`.
+Thêm lại một dự án đã có không làm mất gì. Engram chỉ làm mới mục lục và mục trong `AGENTS.md`, không chép mẫu vào nữa.
+
+## Mẫu cho dự án mới
+
+Nếu dự án nào của bạn cũng cần những ghi chú giống nhau (quy ước code, kiến trúc, các quyết định, lỗi đã gặp), hãy đặt chúng vào mẫu. Bấm **Mẫu cho dự án mới** ở cột trái: mẫu mở ra như một dự án, sửa, thêm, xoá ghi chú như bình thường.
+
+Lần đầu mở, mẫu có sẵn 4 ghi chú trống: quy ước, kiến trúc, quyết định, lỗi đã gặp. Không cần thì xoá đi.
+
+Mẫu chỉ được chép vào dự án **mới**, tức dự án chưa có `.memory/`. Sửa mẫu không làm thay đổi các dự án đã thêm trước đó.
 
 ## Nhập ghi chú có sẵn
 
@@ -93,7 +102,21 @@ Codex, Cursor và nhiều agent khác tự đọc `AGENTS.md`. **Claude Code** �
 @AGENTS.md
 ```
 
-Mục lục `INDEX.md` tự cập nhật mỗi khi bạn nhập, sửa hay phân loại trong Engram. Nếu bạn hoặc agent thêm, xoá, đổi tên file trong `.memory/` từ bên ngoài, bấm **Cập nhật INDEX.md và AGENTS.md** ở cột trái để mục lục khớp lại.
+Khi app đang mở một dự án, nó theo dõi thư mục `.memory/` của dự án đó. Agent hay editor khác thêm, sửa, xoá file thì danh sách ghi chú và `INDEX.md` tự cập nhật. Ghi chú bạn đang mở mà chưa sửa gì cũng tự hiện bản mới. Nếu bạn đang sửa dở, app giữ nguyên những gì bạn gõ, và khi lưu sẽ báo file đã bị sửa ở nơi khác.
+
+Khi app không mở, `INDEX.md` không tự cập nhật. Sau khi sửa file bằng tay, mở app hoặc bấm **Cập nhật INDEX.md và AGENTS.md** (hay chạy `engram sync`) để mục lục khớp lại.
+
+### Cho agent gọi thẳng Engram (MCP)
+
+Thay vì tự đọc file, agent có thể dùng Engram như một công cụ qua MCP. Khi đó agent có 4 việc: xem danh sách ghi chú, tìm kiếm, đọc một ghi chú, và tạo ghi chú mới. Agent không sửa hay xoá được ghi chú cũ qua đường này.
+
+Cần cài lệnh `engram` trước (xem [README](../README.vi.md#dòng-lệnh)). Sau đó, với Claude Code, chạy trong thư mục dự án:
+
+```sh
+claude mcp add engram -- engram mcp
+```
+
+Cách cấu hình cho Cursor và Codex có trong [README](../README.vi.md#kết-nối-agent-qua-mcp).
 
 Nên commit cả thư mục `.memory/` vào git để người khác trong nhóm và agent của họ dùng chung bộ nhớ.
 
@@ -109,7 +132,7 @@ engram tag luong-dang-nhap --add security
 engram sync                          # cập nhật INDEX.md và AGENTS.md
 ```
 
-Danh sách đầy đủ ở [README](../README.md#các-lệnh).
+Danh sách đầy đủ ở [README](../README.vi.md#các-lệnh).
 
 ## Câu hỏi thường gặp
 
