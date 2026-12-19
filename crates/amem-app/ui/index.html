@@ -1,0 +1,48 @@
+﻿<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>amem</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <section>
+        <h2>Dự án</h2>
+        <ul id="projects" class="nav"></ul>
+        <button id="add-project" class="quiet">Thêm dự án…</button>
+      </section>
+      <section id="filters" hidden>
+        <h2>Phân loại</h2>
+        <ul id="categories" class="nav"></ul>
+        <h2 id="tags-heading">Tag</h2>
+        <ul id="tags" class="nav"></ul>
+      </section>
+      <footer id="project-info" hidden>
+        <p id="project-path" class="path"></p>
+        <button id="sync" class="quiet">Cập nhật INDEX.md và AGENTS.md</button>
+        <button id="forget" class="quiet">Bỏ dự án khỏi danh sách</button>
+      </footer>
+    </aside>
+
+    <section class="list">
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Tìm trong ghi chú" aria-label="Tìm trong ghi chú" disabled>
+      </div>
+      <div class="actions">
+        <button id="new-note" disabled>Ghi chú mới</button>
+        <button id="import-files" disabled>Nhập file</button>
+        <button id="import-folder" disabled>Nhập thư mục</button>
+        <button id="find-dupes" class="quiet" disabled>Tìm trùng lặp</button>
+      </div>
+      <ul id="notes" class="notes"></ul>
+    </section>
+
+    <main id="pane" class="pane"></main>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite"></div>
+</body>
+</html>
