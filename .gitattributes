@@ -1,0 +1,2 @@
+# Starter notes are embedded with include_str!; keep them LF on every OS.
+crates/engram-core/templates/*.md text eol=lf

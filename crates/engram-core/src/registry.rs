@@ -45,22 +45,12 @@ pub const TEMPLATE: &str = "@template";
 
 /// Notes put in the template the first time it is used.
 const STARTER_NOTES: &[(&str, &str)] = &[
-    (
-        "quy-uoc.md",
-        "---\ncategory: quy ước\n---\n# Quy ước của dự án\n\n<!-- Cách đặt tên, cấu trúc thư mục, thư viện được dùng và không được dùng. -->\n",
-    ),
-    (
-        "kien-truc.md",
-        "---\ncategory: kiến trúc\n---\n# Kiến trúc\n\n<!-- Các phần chính của hệ thống, chúng gọi nhau thế nào, dữ liệu nằm ở đâu. -->\n",
-    ),
-    (
-        "quyet-dinh.md",
-        "---\ncategory: quyết định\n---\n# Các quyết định\n\n<!-- Mỗi quyết định một mục: đã chọn gì, vì sao, đã cân nhắc phương án nào khác. -->\n",
-    ),
-    (
-        "loi-da-gap.md",
-        "---\ncategory: lỗi đã gặp\n---\n# Lỗi đã gặp\n\n<!-- Lỗi khó, nguyên nhân thật và cách sửa, để lần sau không phải dò lại. -->\n",
-    ),
+    ("ARCHITECTURE.md", include_str!("../templates/ARCHITECTURE.md")),
+    ("CONVENTIONS.md", include_str!("../templates/CONVENTIONS.md")),
+    ("DECISIONS.md", include_str!("../templates/DECISIONS.md")),
+    ("KNOWN_ISSUES.md", include_str!("../templates/KNOWN_ISSUES.md")),
+    ("REQUIREMENTS.md", include_str!("../templates/REQUIREMENTS.md")),
+    ("TESTING.md", include_str!("../templates/TESTING.md")),
 ];
 
 /// The shared template: its notes are copied into every new project.
@@ -177,6 +167,17 @@ impl Registry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn starter_notes_are_well_formed() {
+        for (name, text) in STARTER_NOTES {
+            let (meta, body) = crate::frontmatter::parse(text);
+            assert!(meta.category.is_some(), "{name} has no category");
+            assert!(body.trim_start().starts_with("# "), "{name} does not start with a heading");
+            // Every comment closes, so a sample entry never leaks out as a real one.
+            assert_eq!(text.matches("<!--").count(), text.matches("-->").count(), "{name}");
+        }
+    }
 
     #[test]
     fn add_save_load_remove() {

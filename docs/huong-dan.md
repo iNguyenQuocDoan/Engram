@@ -36,7 +36,18 @@ Thêm lại một dự án đã có không làm mất gì. Engram chỉ làm m�
 
 Nếu dự án nào của bạn cũng cần những ghi chú giống nhau (quy ước code, kiến trúc, các quyết định, lỗi đã gặp), hãy đặt chúng vào mẫu. Bấm **Mẫu cho dự án mới** ở cột trái: mẫu mở ra như một dự án, sửa, thêm, xoá ghi chú như bình thường.
 
-Lần đầu mở, mẫu có sẵn 4 ghi chú trống: quy ước, kiến trúc, quyết định, lỗi đã gặp. Không cần thì xoá đi.
+Lần đầu mở, mẫu có sẵn 6 khung ghi chú, chia theo người viết:
+
+| Ghi chú | Ai viết | Nội dung |
+|---|---|---|
+| `REQUIREMENTS.md` | BA | Mục tiêu, phạm vi, user story và acceptance criteria, luật nghiệp vụ |
+| `ARCHITECTURE.md` | SA | Thành phần, luồng dữ liệu, ranh giới module, triển khai |
+| `DECISIONS.md` | SA | Các quyết định kiến trúc (ADR): bối cảnh, phương án, lý do |
+| `TESTING.md` | QA, dev | Lệnh chạy test, cần test gì, kịch bản test |
+| `CONVENTIONS.md` | Cả nhóm | Quy ước code, chống over-engineering, chống AI slop, Definition of Done |
+| `KNOWN_ISSUES.md` | Dev | Lỗi đã gặp: nguyên nhân đã xác minh, cách sửa, cách chặn tái diễn |
+
+Khung mẫu cho từng mục (ADR, user story, lỗi) nằm trong `<!-- -->` để agent không tưởng là dữ liệu thật. Không cần ghi chú nào thì xoá đi.
 
 Mẫu chỉ được chép vào dự án **mới**, tức dự án chưa có `.memory/`. Sửa mẫu không làm thay đổi các dự án đã thêm trước đó.
 

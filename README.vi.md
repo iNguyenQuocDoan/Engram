@@ -35,7 +35,7 @@ Trong app:
 - Bấm vào ghi chú để xem và sửa. `Ctrl+S` để lưu. Nếu file đã bị sửa ở nơi khác (bởi agent, editor khác) kể từ lúc mở, app không lưu đè mà cho mở bản trên ổ đĩa.
 - Cột trái lọc theo phân loại và tag. Ô tìm kiếm tìm ghi chú chứa đủ mọi từ.
 - **Tìm trùng lặp** liệt kê các ghi chú có nội dung giống nhau.
-- **Mẫu cho dự án mới**: ghi chú ở đây được chép vào mỗi dự án mới thêm (dự án chưa có `.memory/`). Lần đầu có sẵn 4 ghi chú mẫu: quy ước, kiến trúc, quyết định, lỗi đã gặp. Sửa, thêm, xoá tuỳ ý.
+- **Mẫu cho dự án mới**: ghi chú ở đây được chép vào mỗi dự án mới thêm (dự án chưa có `.memory/`). Lần đầu có sẵn 6 khung ghi chú: `ARCHITECTURE` và `DECISIONS` (SA), `REQUIREMENTS` (BA), `TESTING` (QA), `CONVENTIONS` (quy ước code, gồm chống over-engineering và chống AI slop), `KNOWN_ISSUES` (lỗi đã gặp). Sửa, thêm, xoá tuỳ ý.
 - App theo dõi `.memory/` của dự án đang mở. Khi agent hoặc editor khác thêm, sửa, xoá file, danh sách và `INDEX.md` tự cập nhật.
 
 Muốn tạo bộ cài (`.msi`, `.dmg`, `.deb`...) thì cài Tauri CLI rồi build:

@@ -16,7 +16,7 @@ Each project keeps its memory as plain Markdown files in a `.memory/` folder, ne
 - **Categories and tags** live in the note's own YAML frontmatter, so other Markdown tools can read them too.
 - **Search** finds the notes that contain every word you type, case-insensitive.
 - **MCP server** (`engram mcp`) lets agents list, search, read and create notes directly. There is no tool to edit or delete, so an agent cannot rewrite old memory through it.
-- **Project template**: notes you put in the template are copied into every new project.
+- **Project template**: notes you put in the template are copied into every new project. It starts with ARCHITECTURE, CONVENTIONS, DECISIONS, KNOWN_ISSUES, REQUIREMENTS and TESTING skeletons.
 - **Watches the files.** The app refreshes the list and the index when an agent or another editor changes `.memory/`.
 
 ## Install
