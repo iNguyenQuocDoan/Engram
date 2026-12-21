@@ -7,6 +7,7 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use anyhow::Context;
+use engram_core::claude::{self, Connected};
 use engram_core::registry::{self, Registry};
 use engram_core::{
     Doc, INDEX_FILE, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, SearchResult, Workspace,
@@ -159,7 +160,20 @@ async fn duplicates(project: String) -> Reply<Vec<Vec<String>>> {
 
 #[tauri::command]
 async fn sync(project: String) -> Reply<()> {
-    reply(|| open(&project)?.sync())
+    reply(|| registry::sync(&home()?, &open(&project)?))
+}
+
+#[tauri::command]
+async fn connect_claude(project: String) -> Reply<Connected> {
+    reply(|| claude::connect_project(&home()?, &open(&project)?))
+}
+
+#[tauri::command]
+async fn connect_claude_rules() -> Reply<Connected> {
+    reply(|| {
+        let user_home = std::env::home_dir().context("cannot find your home folder")?;
+        claude::connect_rules(&home()?, &user_home, &claude::config_dir(&user_home))
+    })
 }
 
 fn main() {
@@ -180,7 +194,9 @@ fn main() {
             search,
             import,
             duplicates,
-            sync
+            sync,
+            connect_claude,
+            connect_claude_rules
         ])
         .run(tauri::generate_context!())
         .expect("failed to start Engram");

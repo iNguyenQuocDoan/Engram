@@ -43,6 +43,10 @@ pub fn default_home() -> Option<PathBuf> {
 /// Workspace name that opens the shared template instead of a project.
 pub const TEMPLATE: &str = "@template";
 
+/// The user's own working rules, for every project. The template holds the only
+/// copy, so a change there never leaves an old version behind in a project.
+pub const RULES_FILE: &str = "RULES.md";
+
 /// Notes put in the template the first time it is used.
 const STARTER_NOTES: &[(&str, &str)] = &[
     ("ARCHITECTURE.md", include_str!("../templates/ARCHITECTURE.md")),
@@ -50,13 +54,15 @@ const STARTER_NOTES: &[(&str, &str)] = &[
     ("DECISIONS.md", include_str!("../templates/DECISIONS.md")),
     ("KNOWN_ISSUES.md", include_str!("../templates/KNOWN_ISSUES.md")),
     ("REQUIREMENTS.md", include_str!("../templates/REQUIREMENTS.md")),
+    (RULES_FILE, include_str!("../templates/RULES.md")),
+    ("STATUS.md", include_str!("../templates/STATUS.md")),
     ("TESTING.md", include_str!("../templates/TESTING.md")),
 ];
 
-/// The shared template: its notes are copied into every new project.
+/// The shared template: its notes, except [`RULES_FILE`], are copied into every new project.
 /// Created with starter notes the first time it is opened.
 pub fn template(home: &Path) -> Result<Workspace> {
-    let root = home.join("template");
+    let root = template_root(home)?;
     let mem = root.join(MEMORY_DIR);
     if !mem.exists() {
         fs::create_dir_all(&mem).with_context(|| format!("cannot create {}", mem.display()))?;
@@ -65,6 +71,20 @@ pub fn template(home: &Path) -> Result<Workspace> {
         }
     }
     Workspace::open(&root)
+}
+
+fn template_root(home: &Path) -> Result<PathBuf> {
+    Ok(std::path::absolute(home)?.join("template"))
+}
+
+pub fn is_template(home: &Path, ws: &Workspace) -> Result<bool> {
+    Ok(ws.root() == template_root(home)?)
+}
+
+/// Rewrites the files engram generates for `ws`. The template is not a project
+/// that agents work in, so it gets an index but no AGENTS.md.
+pub fn sync(home: &Path, ws: &Workspace) -> Result<()> {
+    if is_template(home, ws)? { ws.write_index() } else { ws.sync() }
 }
 
 /// Opens a registered project by name, or the template for [`TEMPLATE`].
@@ -91,7 +111,7 @@ pub fn init_project(home: &Path, root: &Path, name: Option<String>) -> Result<(S
     reg.add(&name, &root)?;
     let fresh = !root.join(MEMORY_DIR).exists();
     let ws = Workspace::init(&root)?;
-    let copied = if fresh { ws.copy_notes_from(&template(home)?)? } else { 0 };
+    let copied = if fresh { ws.copy_notes_from(&template(home)?, RULES_FILE)? } else { 0 };
     reg.save()?;
     Ok((name.trim().to_string(), ws, copied))
 }
@@ -220,7 +240,8 @@ mod tests {
         template.create("chung/quy-tac", "# Quy tắc chung\n").unwrap();
 
         let (_, ws, copied) = init_project(home.path(), &home.path().join("new"), None).unwrap();
-        assert_eq!(copied, STARTER_NOTES.len() + 1);
+        // Every starter note except RULES.md, plus the one added above.
+        assert_eq!(copied, STARTER_NOTES.len());
         assert_eq!(ws.read("chung/quy-tac").unwrap(), "# Quy tắc chung\n");
         assert!(!ws.docs().unwrap().iter().any(|d| d.id == crate::INDEX_FILE));
 
@@ -232,5 +253,62 @@ mod tests {
         assert_eq!(copied, 0);
         assert_eq!(ws.read("quy-uoc").unwrap(), "mine");
         assert_eq!(ws.docs().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_new_project_gets_the_core_notes_but_not_the_users_rules() {
+        let home = tempfile::tempdir().unwrap();
+        let (_, ws, _) = init_project(home.path(), &home.path().join("new"), None).unwrap();
+        let ids: Vec<_> = ws.docs().unwrap().into_iter().map(|d| d.id).collect();
+        assert_eq!(
+            ids,
+            [
+                "ARCHITECTURE.md",
+                "CONVENTIONS.md",
+                "DECISIONS.md",
+                "KNOWN_ISSUES.md",
+                "REQUIREMENTS.md",
+                "STATUS.md",
+                "TESTING.md"
+            ]
+        );
+        assert!(template(home.path()).unwrap().read("RULES").is_ok());
+    }
+
+    #[test]
+    fn an_existing_template_is_left_alone() {
+        let home = tempfile::tempdir().unwrap();
+        let mem = home.path().join("template").join(MEMORY_DIR);
+        fs::create_dir_all(&mem).unwrap();
+        fs::write(mem.join("quy-uoc.md"), "mine\r\n").unwrap();
+
+        init_project(home.path(), &home.path().join("new"), None).unwrap();
+
+        assert_eq!(fs::read_dir(&mem).unwrap().count(), 1);
+        assert_eq!(fs::read_to_string(mem.join("quy-uoc.md")).unwrap(), "mine\r\n");
+    }
+
+    #[test]
+    fn a_projects_own_rules_file_is_kept() {
+        let home = tempfile::tempdir().unwrap();
+        let old = home.path().join("old");
+        fs::create_dir_all(old.join(MEMORY_DIR)).unwrap();
+        fs::write(old.join(MEMORY_DIR).join(RULES_FILE), "team rules").unwrap();
+        let (_, ws, _) = init_project(home.path(), &old, None).unwrap();
+        assert_eq!(ws.read(RULES_FILE).unwrap(), "team rules");
+    }
+
+    #[test]
+    fn sync_writes_agents_md_for_projects_only() {
+        let home = tempfile::tempdir().unwrap();
+        let ws = template(home.path()).unwrap();
+        sync(home.path(), &ws).unwrap();
+        assert!(ws.memory_dir().join(crate::INDEX_FILE).is_file());
+        assert!(!ws.root().join(crate::AGENTS_FILE).exists());
+
+        let (_, ws, _) = init_project(home.path(), &home.path().join("app"), None).unwrap();
+        fs::remove_file(ws.root().join(crate::AGENTS_FILE)).unwrap();
+        sync(home.path(), &ws).unwrap();
+        assert!(ws.root().join(crate::AGENTS_FILE).is_file());
     }
 }

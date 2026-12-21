@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use engram_core::claude;
 use engram_core::registry::{self, Registry};
 use engram_core::{
     AGENTS_FILE, Doc, INDEX_FILE, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, Workspace,
@@ -86,11 +87,26 @@ enum Cmd {
     Dupes,
     /// Rebuild .memory/INDEX.md and the AGENTS.md section
     Sync,
+    /// Make an agent read engram's instructions without setting it up by hand
+    Connect {
+        #[command(subcommand)]
+        cmd: ConnectCmd,
+    },
     /// Serve the project's memory to AI agents over MCP (stdio)
     Mcp {
         /// Project folder (default: the folder the agent starts the server in)
         #[arg(long)]
         root: Option<PathBuf>,
+    },
+}
+
+#[derive(Subcommand)]
+enum ConnectCmd {
+    /// Add `@AGENTS.md` to the project's CLAUDE.md
+    Claude {
+        /// Instead, add the template's RULES.md to your own CLAUDE.md, for every project
+        #[arg(long)]
+        global: bool,
     },
 }
 
@@ -107,6 +123,7 @@ fn main() -> Result<()> {
         Cmd::Init { path, name } => init(path, name),
         Cmd::Workspace { cmd } => workspace(cmd),
         Cmd::Mcp { root } => mcp::serve(root.map_or_else(std::env::current_dir, Ok)?),
+        Cmd::Connect { cmd: ConnectCmd::Claude { global } } => connect_claude(global, cli.workspace.as_deref()),
         cmd => run(cmd, open(cli.workspace.as_deref())?),
     }
 }
@@ -137,6 +154,18 @@ fn init(path: Option<PathBuf>, name: Option<String>) -> Result<()> {
     if copied > 0 {
         println!("added {copied} notes from the template (edit it with `engram -w @template ...`)");
     }
+    Ok(())
+}
+
+fn connect_claude(global: bool, workspace: Option<&str>) -> Result<()> {
+    let done = if global {
+        let user_home = std::env::home_dir().context("cannot find your home folder")?;
+        claude::connect_rules(&home()?, &user_home, &claude::config_dir(&user_home))?
+    } else {
+        claude::connect_project(&home()?, &open(workspace)?)?
+    };
+    let what = if done.added { "connected" } else { "already connected" };
+    println!("{what}: {}", done.file.display());
     Ok(())
 }
 
@@ -247,10 +276,12 @@ fn run(cmd: Cmd, ws: Workspace) -> Result<()> {
             }
         }
         Cmd::Sync => {
-            ws.sync()?;
-            println!("updated {MEMORY_DIR}/{INDEX_FILE} and {AGENTS_FILE} in {}", ws.root().display());
+            let home = home()?;
+            registry::sync(&home, &ws)?;
+            let agents = if registry::is_template(&home, &ws)? { String::new() } else { format!(" and {AGENTS_FILE}") };
+            println!("updated {MEMORY_DIR}/{INDEX_FILE}{agents} in {}", ws.root().display());
         }
-        Cmd::Init { .. } | Cmd::Workspace { .. } | Cmd::Mcp { .. } => unreachable!("handled in main"),
+        Cmd::Init { .. } | Cmd::Workspace { .. } | Cmd::Connect { .. } | Cmd::Mcp { .. } => unreachable!("handled in main"),
     }
     Ok(())
 }

@@ -14,7 +14,10 @@ This project keeps long-term notes as Markdown files in `.memory/`.
 - Before a task, read `.memory/INDEX.md`. It lists every note, grouped by category.
 - Open only the notes that relate to the task. Do not load the whole folder.
 - If the `engram` MCP server is connected, use its tools (`list_notes`, `search_notes`, `read_note`, `create_note`). Otherwise run `engram search <words>` or search `.memory/` directly.
-- Do not edit, rename or delete files in `.memory/` unless the user asks. To save something new, add a new file instead of changing an old one.
+- Update without asking, within the work the user approved: `STATUS.md` when a task starts, finishes or changes state, and `KNOWN_ISSUES.md` when you find a bug or learn a lesson. Write only what you have verified.
+- Ask before changing `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `RULES.md`, `AGENTS.md` or any other existing note: propose the change and wait for approval. The same goes for renaming or deleting a note.
+- You may add a new note for verified knowledge that no note covers. It must not change a requirement, the architecture or a decision.
+- Never edit `INDEX.md`. Engram generates it.
 ";
 
 pub fn block() -> String {
@@ -65,5 +68,18 @@ mod tests {
     #[test]
     fn refuses_a_broken_block() {
         assert!(upsert(Some(&format!("{START}\nno end"))).is_err());
+    }
+
+    #[test]
+    fn says_which_notes_need_approval() {
+        let line = |start: &str| BODY.lines().find(|l| l.starts_with(start)).unwrap();
+        let free = line("- Update without asking");
+        let controlled = line("- Ask before changing");
+        for note in ["STATUS.md", "KNOWN_ISSUES.md"] {
+            assert!(free.contains(note) && !controlled.contains(note), "{note}");
+        }
+        for note in ["REQUIREMENTS.md", "ARCHITECTURE.md", "DECISIONS.md", "RULES.md", "AGENTS.md"] {
+            assert!(controlled.contains(note) && !free.contains(note), "{note}");
+        }
     }
 }
