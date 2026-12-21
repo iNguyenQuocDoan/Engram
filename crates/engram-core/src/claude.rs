@@ -36,7 +36,7 @@ pub fn connect_project(home: &Path, ws: &Workspace) -> Result<Connected> {
 
 /// Claude Code's own folder: `CLAUDE_CONFIG_DIR`, otherwise `~/.claude`.
 pub fn config_dir(user_home: &Path) -> PathBuf {
-    std::env::var_os("CLAUDE_CONFIG_DIR").map_or_else(|| user_home.join(".claude"), PathBuf::from)
+    std::env::var_os("CLAUDE_CONFIG_DIR").filter(|dir| !dir.is_empty()).map_or_else(|| user_home.join(".claude"), PathBuf::from)
 }
 
 /// Makes every Claude Code session read the user's rules from the template,
@@ -78,14 +78,19 @@ fn add_import(file: PathBuf, import: &str) -> Result<Connected> {
     Ok(Connected { file, added: true })
 }
 
-/// Whether Claude Code would follow `import`: a separate word, outside code.
+/// Whether Claude Code would follow `import`: a separate word, outside code and comments.
+/// Lines with a backtick are never counted: a second import does no harm, a missing one does.
 fn has_import(text: &str, import: &str) -> bool {
-    let mut in_code = false;
+    let (mut in_code, mut in_comment) = (false, false);
     text.lines().any(|line| {
-        if line.trim_start().starts_with("```") {
+        if ["```", "~~~"].iter().any(|fence| line.trim_start().starts_with(fence)) {
             in_code = !in_code;
         }
+        let comment = in_comment || line.contains("<!--");
+        in_comment = comment && !line.contains("-->");
         !in_code
+            && !comment
+            && !line.contains('`')
             && line.match_indices(import).any(|(at, _)| {
                 let ends_word = |c: Option<char>| c.is_none_or(char::is_whitespace);
                 ends_word(line[..at].chars().next_back()) && ends_word(line[at + import.len()..].chars().next())
@@ -144,7 +149,16 @@ mod tests {
 
     #[test]
     fn text_that_claude_does_not_import_does_not_count() {
-        for text in ["Use `@AGENTS.md` here.\n", "```\n@AGENTS.md\n```\n", "@AGENTS.md.bak\n", "me@AGENTS.md\n"] {
+        for text in [
+            "Use `@AGENTS.md` here.\n",
+            "Run `cat @AGENTS.md now`.\n",
+            "```\n@AGENTS.md\n```\n",
+            "~~~\n@AGENTS.md\n~~~\n",
+            "<!-- @AGENTS.md -->\n",
+            "<!--\n@AGENTS.md\n-->\n",
+            "@AGENTS.md.bak\n",
+            "me@AGENTS.md\n",
+        ] {
             assert_eq!(connect_twice(text).1, format!("{text}\n@AGENTS.md\n"));
         }
     }

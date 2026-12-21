@@ -81,7 +81,7 @@ Tách bộ nhớ vận hành khỏi tài liệu định hướng dự án. Mục
 
 | Ghi chú | Agent được làm gì |
 |---|---|
-| `STATUS.md`, `KNOWN_ISSUES.md` | Tự cập nhật trong phạm vi việc đã duyệt, chỉ ghi điều đã xác minh |
+| `STATUS.md`, `KNOWN_ISSUES.md`, hoặc ghi chú cùng vai trò nhưng khác tên | Tự cập nhật trong phạm vi việc đã duyệt, chỉ ghi điều đã xác minh |
 | `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `RULES.md`, `AGENTS.md` | Đề xuất, được đồng ý mới sửa |
 | Ghi chú khác đã có | Như trên. Đổi tên và xoá cũng phải hỏi |
 | Ghi chú mới | Được tạo cho kiến thức đã xác minh, không được thay đổi yêu cầu, kiến trúc hay quyết định |

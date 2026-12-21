@@ -39,8 +39,8 @@ category: quy ước
 - Kiểm tra quyền ở server, không chỉ ở giao diện.
 
 ## Documentation
-- Tự cập nhật, không cần hỏi, trong phạm vi việc đã duyệt: STATUS.md khi bắt đầu, xong hoặc tạm dừng một việc; KNOWN_ISSUES.md khi gặp lỗi hoặc rút ra bài học.
-- Phải được đồng ý trước khi sửa: REQUIREMENTS.md, ARCHITECTURE.md, DECISIONS.md, RULES.md, AGENTS.md và các ghi chú khác. Khi nghiệp vụ, cấu trúc hoặc quyết định thay đổi thì đề xuất nội dung cần sửa rồi chờ.
+- Tự cập nhật, không cần hỏi, trong phạm vi việc đã duyệt: STATUS.md khi bắt đầu, xong hoặc tạm dừng một việc; KNOWN_ISSUES.md khi gặp lỗi hoặc rút ra bài học. Ghi chú cùng vai trò nhưng khác tên cũng vậy.
+- Phải được đồng ý trước khi sửa: REQUIREMENTS.md, ARCHITECTURE.md, DECISIONS.md, RULES.md, AGENTS.md và các ghi chú còn lại. Khi nghiệp vụ, cấu trúc hoặc quyết định thay đổi thì đề xuất nội dung cần sửa rồi chờ.
 - Chỉ ghi điều đã xác minh.
 
 ## Definition of Done
