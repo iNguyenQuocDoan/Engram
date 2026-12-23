@@ -128,3 +128,7 @@ cargo test
 
 - [User guide, in Vietnamese](docs/huong-dan.md)
 - [README in Vietnamese](README.vi.md)
+
+## License
+
+MIT or Apache-2.0, at your option. See [LICENSE-MIT](LICENSE-MIT) and [LICENSE-APACHE](LICENSE-APACHE).

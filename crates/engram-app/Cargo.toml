@@ -3,6 +3,7 @@ name = "engram-app"
 description = "Desktop app for engram-core"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "engram-app"
