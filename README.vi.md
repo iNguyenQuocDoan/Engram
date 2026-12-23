@@ -35,7 +35,8 @@ Trong app:
 - Bấm vào ghi chú để xem và sửa. `Ctrl+S` để lưu. Nếu file đã bị sửa ở nơi khác (bởi agent, editor khác) kể từ lúc mở, app không lưu đè mà cho mở bản trên ổ đĩa.
 - Cột trái lọc theo phân loại và tag. Ô tìm kiếm tìm ghi chú chứa đủ mọi từ.
 - **Tìm trùng lặp** liệt kê các ghi chú có nội dung giống nhau.
-- **Mẫu cho dự án mới**: ghi chú ở đây được chép vào mỗi dự án mới thêm (dự án chưa có `.memory/`). Lần đầu có sẵn 6 khung ghi chú: `ARCHITECTURE` và `DECISIONS` (SA), `REQUIREMENTS` (BA), `TESTING` (QA), `CONVENTIONS` (quy ước code, gồm chống over-engineering và chống AI slop), `KNOWN_ISSUES` (lỗi đã gặp). Sửa, thêm, xoá tuỳ ý.
+- **Mẫu cho dự án mới**: ghi chú ở đây được chép vào mỗi dự án mới thêm (dự án chưa có `.memory/`). Lần đầu có sẵn 8 file: `ARCHITECTURE` và `DECISIONS` (SA), `REQUIREMENTS` (BA), `TESTING` (QA), `CONVENTIONS` (quy ước riêng của dự án), `KNOWN_ISSUES` (lỗi đã gặp), `STATUS` (tiến độ), `RULES` (quy tắc làm việc của bạn, không chép vào dự án). Sửa, thêm, xoá tuỳ ý.
+- **Kết nối Claude Code** thêm dòng `@AGENTS.md` vào `CLAUDE.md` của dự án đang mở. Nút **Kết nối RULES.md với Claude Code** trong phần mẫu thêm `RULES.md` vào `CLAUDE.md` của riêng bạn, dùng cho mọi dự án.
 - App theo dõi `.memory/` của dự án đang mở. Khi agent hoặc editor khác thêm, sửa, xoá file, danh sách và `INDEX.md` tự cập nhật.
 
 Muốn tạo bộ cài (`.msi`, `.dmg`, `.deb`...) thì cài Tauri CLI rồi build:
@@ -110,7 +111,7 @@ my-project/
     backend/db.md
 ```
 
-`AGENTS.md` hướng dẫn agent đọc `INDEX.md` trước, rồi chỉ mở những ghi chú liên quan đến việc đang làm, không nạp cả thư mục. Phần nằm ngoài hai dấu đánh dấu là của bạn, Engram không động vào. Nếu `AGENTS.md` chưa có thì Engram tạo mới.
+`AGENTS.md` hướng dẫn agent đọc `INDEX.md` trước, rồi chỉ mở những ghi chú liên quan đến việc đang làm, không nạp cả thư mục. Agent được tự cập nhật `STATUS.md` và `KNOWN_ISSUES.md`, còn ghi chú khác phải hỏi trước khi sửa. Phần nằm ngoài hai dấu đánh dấu là của bạn, Engram không động vào. Nếu `AGENTS.md` chưa có thì Engram tạo mới.
 
 ## Các lệnh
 
@@ -127,6 +128,7 @@ my-project/
 | `engram tag NOTE [--category C \| --clear-category] [--add T]... [--remove T]...` | Đổi category và tag. |
 | `engram dupes` | Liệt kê các ghi chú trong `.memory/` có nội dung giống nhau. |
 | `engram sync` | Tạo lại `INDEX.md` và mục trong `AGENTS.md`. Chạy sau khi sửa file bằng tay. |
+| `engram connect claude [--global]` | Thêm `@AGENTS.md` vào `CLAUDE.md` của dự án. Có `--global` thì thêm `RULES.md` của mẫu vào `CLAUDE.md` của riêng bạn. Chạy lại không sao. |
 | `engram mcp [--root PATH]` | Chạy MCP server qua stdio cho agent. |
 
 `NOTE` là đường dẫn bên trong `.memory/`, có hoặc không có đuôi `.md`: `auth`, `backend/db.md`, `.memory/backend/db.md` đều được.
@@ -185,7 +187,8 @@ crates/
     src/workspace.rs    thao tác trên .memory/
     src/frontmatter.rs  đọc/ghi category và tags
     src/agents.rs       mục engram trong AGENTS.md
-    src/registry.rs     danh sách workspace
+    src/registry.rs     danh sách workspace, mẫu cho dự án mới
+    src/claude.rs       thêm import vào CLAUDE.md
   engram-cli/    binary `engram`, chỉ phân tích tham số rồi gọi engram-core
     src/mcp.rs   MCP server (JSON-RPC qua stdio, không dùng SDK)
   engram-app/    ứng dụng Tauri 2

@@ -15,7 +15,7 @@ shop-api/
     backend/luong-dang-nhap.md
 ```
 
-Ngoài hai thứ đó, Engram không đụng vào file nào khác của dự án.
+Ngoài hai thứ đó, Engram không đụng vào file nào khác của dự án. `CLAUDE.md` chỉ được thêm một dòng khi bạn bấm **Kết nối Claude Code**.
 
 ## Cài đặt
 
@@ -26,7 +26,7 @@ Tải hoặc build `engram-app` (xem [README](../README.vi.md#ứng-dụng-deskt
 Bấm **Thêm dự án…** ở cột trái rồi chọn thư mục gốc của dự án. Engram sẽ:
 
 1. tạo thư mục `.memory/` và file `.memory/INDEX.md`;
-2. chép các ghi chú trong **Mẫu cho dự án mới** vào `.memory/`, nếu dự án chưa có thư mục này;
+2. chép các ghi chú trong **Mẫu cho dự án mới**, trừ `RULES.md`, vào `.memory/`, nếu dự án chưa có thư mục này;
 3. thêm mục hướng dẫn agent vào `AGENTS.md`, hoặc tạo `AGENTS.md` nếu chưa có;
 4. ghi nhớ dự án vào danh sách để lần sau mở app là thấy.
 
@@ -36,7 +36,7 @@ Thêm lại một dự án đã có không làm mất gì. Engram chỉ làm m�
 
 Nếu dự án nào của bạn cũng cần những ghi chú giống nhau (quy ước code, kiến trúc, các quyết định, lỗi đã gặp), hãy đặt chúng vào mẫu. Bấm **Mẫu cho dự án mới** ở cột trái: mẫu mở ra như một dự án, sửa, thêm, xoá ghi chú như bình thường.
 
-Lần đầu mở, mẫu có sẵn 6 khung ghi chú, chia theo người viết:
+Lần đầu mở, mẫu có sẵn 8 file, chia theo người viết:
 
 | Ghi chú | Ai viết | Nội dung |
 |---|---|---|
@@ -44,10 +44,14 @@ Lần đầu mở, mẫu có sẵn 6 khung ghi chú, chia theo người viết:
 | `ARCHITECTURE.md` | SA | Thành phần, luồng dữ liệu, ranh giới module, triển khai |
 | `DECISIONS.md` | SA | Các quyết định kiến trúc (ADR): bối cảnh, phương án, lý do |
 | `TESTING.md` | QA, dev | Lệnh chạy test, cần test gì, kịch bản test |
-| `CONVENTIONS.md` | Cả nhóm | Quy ước code, chống over-engineering, chống AI slop, Definition of Done |
+| `CONVENTIONS.md` | Cả nhóm | Quy ước riêng của dự án: đặt tên, dependency, Git |
 | `KNOWN_ISSUES.md` | Dev | Lỗi đã gặp: nguyên nhân đã xác minh, cách sửa, cách chặn tái diễn |
+| `STATUS.md` | Agent, dev | Việc đang làm, sắp làm, đã xong |
+| `RULES.md` | Bạn | Quy tắc làm việc của bạn cho mọi dự án |
 
 Khung mẫu cho từng mục (ADR, user story, lỗi) nằm trong `<!-- -->` để agent không tưởng là dữ liệu thật. Không cần ghi chú nào thì xoá đi.
+
+`RULES.md` không được chép vào dự án. Mẫu giữ bản duy nhất, nên sửa một chỗ là đủ. Bấm **Kết nối RULES.md với Claude Code** trong phần mẫu để mọi phiên Claude Code đọc file này. File chỉ có trên máy bạn, nên luật mà cả nhóm phải theo thì ghi ở `CONVENTIONS.md`.
 
 Mẫu chỉ được chép vào dự án **mới**, tức dự án chưa có `.memory/`. Sửa mẫu không làm thay đổi các dự án đã thêm trước đó.
 
@@ -105,9 +109,13 @@ Mục Engram thêm vào `AGENTS.md` dặn agent:
 
 - đọc `.memory/INDEX.md` trước khi làm việc;
 - chỉ mở ghi chú liên quan, không nạp cả thư mục;
-- không sửa hay xoá ghi chú cũ nếu bạn không yêu cầu, muốn ghi thêm thì tạo file mới.
+- tự cập nhật `STATUS.md` và `KNOWN_ISSUES.md` trong phạm vi việc bạn đã duyệt, chỉ ghi điều đã xác minh;
+- hỏi trước khi sửa, đổi tên hay xoá ghi chú khác, nhất là `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `RULES.md`;
+- được tạo ghi chú mới cho kiến thức đã xác minh mà chưa ghi chú nào có.
 
-Codex, Cursor và nhiều agent khác tự đọc `AGENTS.md`. **Claude Code** đọc `CLAUDE.md`, nên hãy thêm dòng sau vào `CLAUDE.md` của dự án để nó đọc cả `AGENTS.md`:
+Đây là lời dặn, không phải khoá file. Nên commit `.memory/` vào git để xem lại được mọi thay đổi.
+
+Codex, Cursor và nhiều agent khác tự đọc `AGENTS.md`. **Claude Code** bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản trước 2.1.277 không bao giờ đọc. Bấm **Kết nối Claude Code** (hay chạy `engram connect claude`) để Engram thêm dòng sau vào `CLAUDE.md` của dự án, phần còn lại giữ nguyên:
 
 ```markdown
 @AGENTS.md

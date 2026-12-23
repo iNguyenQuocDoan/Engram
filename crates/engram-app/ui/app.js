@@ -126,6 +126,7 @@ async function openProject(name, force = false) {
   const path = isTemplate ? await call('template_path') : state.projects.find((p) => p.name === name)?.path;
   $('project-path').textContent = path ?? '';
   $('sync').hidden = isTemplate;
+  $('connect-claude').hidden = isTemplate;
   $('forget').hidden = isTemplate;
   $('project-info').hidden = false;
   renderProjects();
@@ -383,10 +384,12 @@ function showHome() {
   if (state.project === TEMPLATE) {
     $('pane').replaceChildren(h('div', { class: 'view' },
       h('h1', {}, 'Mẫu cho dự án mới'),
-      h('p', {}, 'Khi bạn thêm một dự án chưa có thư mục .memory/, các ghi chú ở đây được chép vào đó. Dự án đã có .memory/ không bị ảnh hưởng. Sửa, thêm, xoá ghi chú mẫu như ghi chú thường.'),
+      h('p', {}, 'Khi bạn thêm một dự án chưa có thư mục .memory/, các ghi chú ở đây được chép vào đó, trừ RULES.md. Dự án đã có .memory/ không bị ảnh hưởng. Sửa, thêm, xoá ghi chú mẫu như ghi chú thường.'),
+      h('p', {}, 'RULES.md giữ quy tắc làm việc của riêng bạn và chỉ có một bản ở đây. Kết nối với Claude Code thì mọi phiên đều đọc file này.'),
       h('div', { class: 'row' },
         h('button', { onclick: showNewNote }, 'Ghi chú mới'),
         h('button', { onclick: () => pickImport(false) }, 'Nhập file'),
+        h('button', { onclick: () => connectClaude('connect_claude_rules') }, 'Kết nối RULES.md với Claude Code'),
       ),
     ));
     return;
@@ -527,11 +530,17 @@ async function syncProject() {
   say('Đã cập nhật .memory/INDEX.md và AGENTS.md.', 'ok');
 }
 
+async function connectClaude(command, args) {
+  const { file, added } = await call(command, args);
+  say(added ? `Đã kết nối. Engram thêm một dòng vào ${file}.` : `Đã kết nối từ trước, ${file} không đổi.`, 'ok');
+}
+
 // ---------- wiring ----------
 
 $('add-project').addEventListener('click', addProject);
 $('forget').addEventListener('click', forgetProject);
 $('sync').addEventListener('click', syncProject);
+$('connect-claude').addEventListener('click', () => connectClaude('connect_claude', { project: state.project }));
 $('new-note').addEventListener('click', showNewNote);
 $('import-files').addEventListener('click', () => pickImport(false));
 $('import-folder').addEventListener('click', () => pickImport(true));

@@ -16,7 +16,9 @@ Each project keeps its memory as plain Markdown files in a `.memory/` folder, ne
 - **Categories and tags** live in the note's own YAML frontmatter, so other Markdown tools can read them too.
 - **Search** finds the notes that contain every word you type, case-insensitive.
 - **MCP server** (`engram mcp`) lets agents list, search, read and create notes directly. There is no tool to edit or delete, so an agent cannot rewrite old memory through it.
-- **Project template**: notes you put in the template are copied into every new project. It starts with ARCHITECTURE, CONVENTIONS, DECISIONS, KNOWN_ISSUES, REQUIREMENTS and TESTING skeletons.
+- **Project template**: notes you put in the template are copied into every new project. It starts with ARCHITECTURE, CONVENTIONS, DECISIONS, KNOWN_ISSUES, REQUIREMENTS, STATUS and TESTING skeletons.
+- **One copy of your own rules.** The template's `RULES.md` holds how you like to work. It is never copied into a project; `engram connect claude --global` makes every Claude Code session read it.
+- **Says who may change what.** Agents may update `STATUS.md` and `KNOWN_ISSUES.md` by themselves. They must ask before changing any other existing note. This is an instruction to the agent, not a lock on the files.
 - **Watches the files.** The app refreshes the list and the index when an agent or another editor changes `.memory/`.
 
 ## Install
@@ -81,7 +83,7 @@ args = ["mcp"]
 
 The server finds the project from the folder the agent starts it in. If the agent starts it somewhere else, pass `engram mcp --root /path/to/project`.
 
-Claude Code reads `CLAUDE.md`, not `AGENTS.md`. Add the line `@AGENTS.md` to `CLAUDE.md` so it also sees Engram's instructions.
+Claude Code does not read `AGENTS.md` when the project has a `CLAUDE.md`, and versions before 2.1.277 never do. Run `engram connect claude` in the project to add the line `@AGENTS.md` to its `CLAUDE.md`. The rest of the file stays as it is.
 
 ## Commands
 
@@ -95,6 +97,7 @@ Claude Code reads `CLAUDE.md`, not `AGENTS.md`. Add the line `@AGENTS.md` to `CL
 | `engram tag NOTE [--category C \| --clear-category] [--add T]... [--remove T]...` | Change a note's category and tags |
 | `engram dupes` | List notes with identical content |
 | `engram sync` | Rebuild `INDEX.md` and the `AGENTS.md` section after editing files by hand |
+| `engram connect claude [--global]` | Add `@AGENTS.md` to the project's `CLAUDE.md`. With `--global`, add the template's `RULES.md` to your own `CLAUDE.md` instead |
 | `engram mcp [--root PATH]` | Run the MCP server over stdio |
 | `engram workspace list` / `remove N` | List registered projects, or forget one (its files stay where they are) |
 
@@ -104,7 +107,7 @@ Use `-w NAME` to work on a registered project from anywhere, or `-w @template` t
 
 ```
 crates/
-  engram-core/   library: workspace, import, search, frontmatter, registry, AGENTS.md section
+  engram-core/   library: workspace, import, search, frontmatter, registry, AGENTS.md section, Claude Code connection
   engram-cli/    the `engram` binary, including the MCP server (src/mcp.rs, plain JSON-RPC, no SDK)
   engram-app/    Tauri 2 desktop app; the UI is plain HTML, CSS and JS with no build step
 ```

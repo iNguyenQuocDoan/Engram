@@ -240,13 +240,13 @@ impl Workspace {
         Ok(doc_from(&id_of(path.strip_prefix(self.memory_dir())?), content))
     }
 
-    /// Copies every note of `other` that this workspace does not have yet.
+    /// Copies every note of `other`, except `skip`, that this workspace does not have yet.
     /// Existing notes are never replaced. Returns how many were copied.
-    pub fn copy_notes_from(&self, other: &Workspace) -> Result<usize> {
+    pub fn copy_notes_from(&self, other: &Workspace, skip: &str) -> Result<usize> {
         let mut copied = 0;
         for (id, text) in other.load_all()? {
             let path = self.path_of(&id)?;
-            if path.exists() {
+            if id == skip || path.exists() {
                 continue;
             }
             if let Some(dir) = path.parent() {

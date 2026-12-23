@@ -5,6 +5,7 @@
 //! on top of [`Workspace`] without a sync step.
 
 pub mod agents;
+pub mod claude;
 pub mod frontmatter;
 pub mod registry;
 mod workspace;
