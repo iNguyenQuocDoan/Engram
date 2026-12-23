@@ -3,6 +3,7 @@ name = "engram-core"
 description = "Markdown memory store for AI agents: workspaces, import, search, classification"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 
 [dependencies]
 anyhow = "1"

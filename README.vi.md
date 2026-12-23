@@ -206,3 +206,7 @@ cargo test
 - Mỗi lệnh đọc lại toàn bộ `.memory/`. Với vài nghìn ghi chú vẫn nhanh. Nếu lớn hơn nhiều thì cần thêm index.
 - Tìm kiếm là so khớp chuỗi con, chưa xếp hạng theo độ liên quan.
 - Tiêu đề lấy từ dòng `# ` đầu tiên của thân file, nếu không có thì lấy tên file.
+
+## Giấy phép
+
+MIT hoặc Apache-2.0, tuỳ bạn chọn. Xem [LICENSE-MIT](LICENSE-MIT) và [LICENSE-APACHE](LICENSE-APACHE).
