@@ -146,6 +146,7 @@ fn error(id: Value, code: i64, message: String) -> Value {
 
 fn tools() -> Value {
     let string = |description: &str| json!({ "type": "string", "description": description });
+    let read_only = json!({ "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false });
     json!([
         {
             "name": "list_notes",
@@ -154,6 +155,7 @@ fn tools() -> Value {
                 "type": "object",
                 "properties": { "category": string("Only this category"), "tag": string("Only notes with this tag") },
             },
+            "annotations": read_only,
         },
         {
             "name": "search_notes",
@@ -163,6 +165,7 @@ fn tools() -> Value {
                 "properties": { "query": string("Words to look for") },
                 "required": ["query"],
             },
+            "annotations": read_only,
         },
         {
             "name": "read_note",
@@ -172,6 +175,7 @@ fn tools() -> Value {
                 "properties": { "id": string("Note id from list_notes or search_notes, e.g. backend/auth.md") },
                 "required": ["id"],
             },
+            "annotations": read_only,
         },
         {
             "name": "create_note",
@@ -186,6 +190,8 @@ fn tools() -> Value {
                 },
                 "required": ["id", "content"],
             },
+            // Never overwrites, so a repeated call changes nothing.
+            "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false },
         },
     ])
 }
@@ -229,6 +235,13 @@ mod tests {
         let list = server.handle(&json!({ "jsonrpc": "2.0", "id": "a", "method": "tools/list" })).unwrap();
         let names: Vec<_> = list["result"]["tools"].as_array().unwrap().iter().map(|t| t["name"].clone()).collect();
         assert_eq!(names, ["list_notes", "search_notes", "read_note", "create_note"]);
+        for tool in list["result"]["tools"].as_array().unwrap() {
+            let read_only = tool["name"] != "create_note";
+            assert_eq!(tool["annotations"]["readOnlyHint"], read_only);
+            for hint in ["destructiveHint", "idempotentHint", "openWorldHint"] {
+                assert!(tool["annotations"][hint].is_boolean(), "{hint}");
+            }
+        }
 
         let missing = server.handle(&json!({ "jsonrpc": "2.0", "id": 3, "method": "nope" })).unwrap();
         assert_eq!(missing["error"]["code"], -32601);
