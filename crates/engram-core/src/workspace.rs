@@ -341,9 +341,13 @@ impl Workspace {
         Ok(groups)
     }
 
-    /// Rewrites `.memory/INDEX.md` and the engram section of AGENTS.md.
-    pub fn sync(&self) -> Result<()> {
-        self.write_index()?;
+    /// Rewrites `.memory/INDEX.md` and the engram section of AGENTS.md: the files that
+    /// changed, as paths from the project root.
+    pub fn sync(&self) -> Result<Vec<String>> {
+        let mut changed = Vec::new();
+        if self.write_index()? {
+            changed.push(format!("{MEMORY_DIR}/{INDEX_FILE}"));
+        }
         let path = self.root.join(AGENTS_FILE);
         let old = match fs::read_to_string(&path) {
             Ok(text) => Some(text),
@@ -353,14 +357,20 @@ impl Workspace {
         let new = agents::upsert(old.as_deref())?;
         if old.as_deref() != Some(new.as_str()) {
             fs::write(&path, new).with_context(|| format!("cannot write {}", path.display()))?;
+            changed.push(AGENTS_FILE.to_string());
         }
-        Ok(())
+        Ok(changed)
     }
 
-    pub fn write_index(&self) -> Result<()> {
+    /// Rewrites `.memory/INDEX.md`: false when it already said the same.
+    pub fn write_index(&self) -> Result<bool> {
         let path = self.memory_dir().join(INDEX_FILE);
-        fs::write(&path, render_index(&self.docs()?))
-            .with_context(|| format!("cannot write {}", path.display()))
+        let index = render_index(&self.docs()?);
+        if fs::read_to_string(&path).is_ok_and(|old| old == index) {
+            return Ok(false);
+        }
+        fs::write(&path, index).with_context(|| format!("cannot write {}", path.display()))?;
+        Ok(true)
     }
 
     /// Every note as (id, text), sorted by id.
@@ -500,6 +510,19 @@ mod tests {
         Workspace::init(ws.root()).unwrap();
         let agents_md = fs::read_to_string(ws.root().join(AGENTS_FILE)).unwrap();
         assert_eq!(agents_md.matches(agents::START).count(), 1);
+    }
+
+    #[test]
+    fn sync_names_only_the_files_it_changed() {
+        let (_dir, ws) = setup();
+        assert!(ws.sync().unwrap().is_empty(), "init wrote both already");
+        ws.create("notes/a", "# A\n").unwrap();
+        fs::write(ws.root().join(AGENTS_FILE), "# Mine\n").unwrap();
+        // The note was indexed as it was created; the AGENTS.md section was taken out.
+        assert_eq!(ws.sync().unwrap(), [AGENTS_FILE]);
+        fs::remove_file(ws.memory_dir().join(INDEX_FILE)).unwrap();
+        assert_eq!(ws.sync().unwrap(), [format!("{MEMORY_DIR}/{INDEX_FILE}")]);
+        assert!(ws.sync().unwrap().is_empty());
     }
 
     #[test]

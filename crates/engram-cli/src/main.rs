@@ -3,9 +3,7 @@ use std::process::Command;
 
 use engram_core::claude;
 use engram_core::registry::{self, Registry};
-use engram_core::{
-    AGENTS_FILE, Doc, INDEX_FILE, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, Workspace,
-};
+use engram_core::{Doc, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, Workspace};
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
@@ -276,10 +274,12 @@ fn run(cmd: Cmd, ws: Workspace) -> Result<()> {
             }
         }
         Cmd::Sync => {
-            let home = home()?;
-            registry::sync(&home, &ws)?;
-            let agents = if registry::is_template(&home, &ws)? { String::new() } else { format!(" and {AGENTS_FILE}") };
-            println!("updated {MEMORY_DIR}/{INDEX_FILE}{agents} in {}", ws.root().display());
+            let changed = registry::sync(&home()?, &ws)?;
+            if changed.is_empty() {
+                println!("{} is up to date", ws.root().display());
+            } else {
+                println!("updated {} in {}", changed.join(" and "), ws.root().display());
+            }
         }
         Cmd::Init { .. } | Cmd::Workspace { .. } | Cmd::Connect { .. } | Cmd::Mcp { .. } => unreachable!("handled in main"),
     }

@@ -160,7 +160,7 @@ async fn duplicates(project: String) -> Reply<Vec<Vec<String>>> {
 
 #[tauri::command]
 async fn sync(project: String) -> Reply<()> {
-    reply(|| registry::sync(&home()?, &open(&project)?))
+    reply(|| registry::sync(&home()?, &open(&project)?).map(drop))
 }
 
 #[tauri::command]

@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
 
-use crate::{MEMORY_DIR, Workspace};
+use crate::{INDEX_FILE, MEMORY_DIR, Workspace};
 
 const FILE: &str = "workspaces.tsv";
 
@@ -81,10 +81,14 @@ pub fn is_template(home: &Path, ws: &Workspace) -> Result<bool> {
     Ok(ws.root() == template_root(home)?)
 }
 
-/// Rewrites the files engram generates for `ws`. The template is not a project
-/// that agents work in, so it gets an index but no AGENTS.md.
-pub fn sync(home: &Path, ws: &Workspace) -> Result<()> {
-    if is_template(home, ws)? { ws.write_index() } else { ws.sync() }
+/// Rewrites the files engram generates for `ws`: those that changed, as for
+/// [`Workspace::sync`]. The template is not a project that agents work in, so it gets an
+/// index but no AGENTS.md.
+pub fn sync(home: &Path, ws: &Workspace) -> Result<Vec<String>> {
+    if !is_template(home, ws)? {
+        return ws.sync();
+    }
+    Ok(if ws.write_index()? { vec![format!("{MEMORY_DIR}/{INDEX_FILE}")] } else { Vec::new() })
 }
 
 /// Opens a registered project by name, or the template for [`TEMPLATE`].
