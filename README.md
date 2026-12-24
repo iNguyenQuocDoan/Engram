@@ -27,7 +27,9 @@ Each project keeps its memory as plain Markdown files in a `.memory/` folder, ne
 
 ## Install
 
-You need Rust 1.85 or newer.
+On Windows, download `trailnote-0.1.0-windows-x64.zip` from the [latest release](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest). It holds `trailnote.exe` (the command and the MCP server) and `trailnote-app.exe` (the desktop app). Put `trailnote.exe` in a folder on your `PATH`.
+
+To build from source you need Rust 1.85 or newer.
 
 ```sh
 git clone https://github.com/iNguyenQuocDoan/Trailnote.git

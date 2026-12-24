@@ -10,7 +10,7 @@ category: tiến độ
 ## In Progress
 | Việc | Trạng thái | Đang chờ gì | Bước tiếp theo |
 |------|------------|-------------|----------------|
-| Đổi tên Engram thành Trailnote, SEO, GitHub Release, đăng danh sách MCP | Đang làm | | Đổi tên repo GitHub, push, release, gửi danh sách |
+| Đăng lên danh sách MCP (awesome-mcp-servers, MCP Registry) | Đang làm | Chủ repo duyệt nội dung từng lần gửi | Soạn nội dung gửi |
 
 ## Next
 - Việc sẽ làm sau, theo thứ tự ưu tiên:
@@ -24,3 +24,5 @@ category: tiến độ
 - 2026-12-24: `create_note` qua MCP từ chối nội dung giống token, key, JWT, private key, mật khẩu trong URL (`crates/trailnote-core/src/secrets.rs`). Commit `0d6eac0`.
 - 2026-12-24: plugin Claude Code ở `plugins/trailnote/` (MCP + skill `project-memory`), repo là marketplace `inguyenquocdoan`. Đã thử bằng `claude -p --plugin-dir` trong dự án tạm: gọi được `list_notes` và `read_note`. Commit `3b52ccc`.
 - 2026-12-24: giai đoạn 1 (`docs/spec.md`) merge vào `main` (`a31aea3`) và push cùng các commit trên. 50 test qua.
+- 2026-12-24: đổi tên Engram thành Trailnote (commit `1e02d8a`), repo GitHub thành iNguyenQuocDoan/Trailnote (link cũ tự chuyển hướng), mô tả mới, 18 topic. CI xanh cả Windows, Ubuntu, macOS.
+- 2026-12-24: release v0.1.0 (https://github.com/iNguyenQuocDoan/Trailnote/releases/tag/v0.1.0): `trailnote-0.1.0-windows-x64.zip` gồm `trailnote.exe`, `trailnote-app.exe`, license, README; `SHA256SUMS.txt` (LF, `sha256sum -c` qua).

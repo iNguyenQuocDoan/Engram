@@ -18,6 +18,10 @@ Hướng dẫn sử dụng từng bước: [docs/huong-dan.md](docs/huong-dan.md
 
 Viết cho Windows, macOS và Linux. Hiện mới chạy thử trên Windows 11.
 
+## Tải bản dựng sẵn
+
+Trên Windows, tải `trailnote-0.1.0-windows-x64.zip` ở [bản phát hành mới nhất](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest). Trong đó có `trailnote.exe` (dòng lệnh và MCP server) và `trailnote-app.exe` (ứng dụng desktop). Đặt `trailnote.exe` vào một thư mục nằm trong `PATH`.
+
 ## Ứng dụng desktop
 
 ```sh
