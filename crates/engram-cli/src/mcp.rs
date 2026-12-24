@@ -5,7 +5,7 @@ use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
-use engram_core::{Doc, MetaChange, Workspace};
+use engram_core::{Doc, MetaChange, Workspace, secrets};
 use serde_json::{Value, json};
 
 /// Protocol versions this server can speak; tools work the same in all of them.
@@ -105,6 +105,14 @@ impl Server {
             "create_note" => {
                 let id = required("id")?;
                 let content = args["content"].as_str().context("missing argument `content`")?;
+                if let Some(secret) = secrets::find_secret(content) {
+                    bail!(
+                        "not saved: line {} looks like a {}. Notes are plain files that often get committed. \
+                         Write a placeholder or the name of the environment variable instead.",
+                        secret.line,
+                        secret.kind
+                    );
+                }
                 let doc = ws.create(id, content)?;
                 let tags: Vec<String> = match &args["tags"] {
                     Value::Array(items) => items.iter().filter_map(Value::as_str).map(String::from).collect(),
@@ -257,6 +265,14 @@ mod tests {
 
         let again = call(&server, "create_note", json!({ "id": "decisions/cache", "content": "other" }));
         assert_eq!(again["isError"], true);
+
+        // Made up, and joined at run time so secret scanners do not flag it.
+        let token = ["ghp_", "16C7e42F292c6912E7710c838347Ae178B4a"].concat();
+        let leak = call(&server, "create_note", json!({ "id": "deploy", "content": format!("# Deploy\nGH_TOKEN={token}\n") }));
+        assert_eq!(leak["isError"], true);
+        assert!(text(&leak).starts_with("not saved: line 2 looks like a GitHub token."));
+        assert!(!text(&leak).contains(&token));
+        assert_eq!(call(&server, "read_note", json!({ "id": "deploy.md" }))["isError"], true);
 
         assert!(text(&call(&server, "list_notes", json!({ "tag": "redis" }))).starts_with("decisions/cache.md"));
         assert_eq!(text(&call(&server, "list_notes", json!({ "category": "other" }))), "No notes.");

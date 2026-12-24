@@ -70,7 +70,7 @@ engram search token hết hạn
 
 ## Kết nối agent qua MCP
 
-`engram mcp` chạy một MCP server qua stdio. Agent có 4 công cụ: `list_notes`, `search_notes`, `read_note`, `create_note`. Không có công cụ sửa hay xoá: ghi chú cũ không bị agent đổi qua đường này.
+`engram mcp` chạy một MCP server qua stdio. Agent có 4 công cụ: `list_notes`, `search_notes`, `read_note`, `create_note`. Không có công cụ sửa hay xoá: ghi chú cũ không bị agent đổi qua đường này. Ghi chú có vẻ chứa thông tin đăng nhập (API key, token GitHub hay AWS, private key, mật khẩu nằm trong URL) bị từ chối, để nó không lọt vào file được commit.
 
 Cần cài lệnh `engram` vào PATH trước (`cargo install --path crates/engram-cli`).
 

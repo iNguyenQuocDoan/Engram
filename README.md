@@ -15,7 +15,7 @@ Each project keeps its memory as plain Markdown files in a `.memory/` folder, ne
 - **Imports your existing notes** from single `.md` files or whole folders, and never overwrites a note. Identical content is reported as a duplicate. A different note under the same name is reported as a conflict, and you can keep both.
 - **Categories and tags** live in the note's own YAML frontmatter, so other Markdown tools can read them too.
 - **Search** finds the notes that contain every word you type, case-insensitive.
-- **MCP server** (`engram mcp`) lets agents list, search, read and create notes directly. There is no tool to edit or delete, so an agent cannot rewrite old memory through it.
+- **MCP server** (`engram mcp`) lets agents list, search, read and create notes directly. There is no tool to edit or delete, so an agent cannot rewrite old memory through it. A note that looks like it holds a credential (an API key, a GitHub or AWS token, a private key, a password inside a URL) is refused, so it does not end up in a committed file.
 - **Project template**: notes you put in the template are copied into every new project. It starts with ARCHITECTURE, CONVENTIONS, DECISIONS, KNOWN_ISSUES, REQUIREMENTS, STATUS and TESTING skeletons.
 - **One copy of your own rules.** The template's `RULES.md` holds how you like to work. It is never copied into a project; `engram connect claude --global` makes every Claude Code session read it.
 - **Says who may change what.** Agents may update `STATUS.md` and `KNOWN_ISSUES.md` by themselves. They must ask before changing any other existing note. This is an instruction to the agent, not a lock on the files.

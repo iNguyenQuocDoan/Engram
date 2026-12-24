@@ -127,7 +127,7 @@ Khi app không mở, `INDEX.md` không tự cập nhật. Sau khi sửa file b�
 
 ### Cho agent gọi thẳng Engram (MCP)
 
-Thay vì tự đọc file, agent có thể dùng Engram như một công cụ qua MCP. Khi đó agent có 4 việc: xem danh sách ghi chú, tìm kiếm, đọc một ghi chú, và tạo ghi chú mới. Agent không sửa hay xoá được ghi chú cũ qua đường này.
+Thay vì tự đọc file, agent có thể dùng Engram như một công cụ qua MCP. Khi đó agent có 4 việc: xem danh sách ghi chú, tìm kiếm, đọc một ghi chú, và tạo ghi chú mới. Agent không sửa hay xoá được ghi chú cũ qua đường này. Nếu nội dung có vẻ chứa API key, token, private key hay mật khẩu trong URL, Engram từ chối lưu và báo dòng nào. Agent cần ghi tên biến môi trường thay cho giá trị thật.
 
 Cần cài lệnh `engram` trước (xem [README](../README.vi.md#dòng-lệnh)). Sau đó, với Claude Code, chạy trong thư mục dự án:
 
