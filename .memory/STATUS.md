@@ -26,3 +26,5 @@ category: tiến độ
 - 2026-12-24: giai đoạn 1 (`docs/spec.md`) merge vào `main` (`a31aea3`) và push cùng các commit trên. 50 test qua.
 - 2026-12-24: đổi tên Engram thành Trailnote (commit `1e02d8a`), repo GitHub thành iNguyenQuocDoan/Trailnote (link cũ tự chuyển hướng), mô tả mới, 18 topic. CI xanh cả Windows, Ubuntu, macOS.
 - 2026-12-24: release v0.1.0 (https://github.com/iNguyenQuocDoan/Trailnote/releases/tag/v0.1.0): `trailnote-0.1.0-windows-x64.zip` gồm `trailnote.exe`, `trailnote-app.exe`, license, README; `SHA256SUMS.txt` (LF, `sha256sum -c` qua).
+- 2026-12-24: extension Claude Desktop `trailnote-0.1.0-windows-x64.mcpb` (manifest ở `mcpb/manifest.json`, đóng gói bằng `npx @anthropic-ai/mcpb pack mcpb <file>` sau khi chép `target/release/trailnote.exe` vào `mcpb/server/`), đã đưa lên release v0.1.0. Đã thử chạy lệnh trong manifest sau khi giải nén. Chưa cài thử trong Claude Desktop. `server.json` qua `mcp-publisher validate`.
+

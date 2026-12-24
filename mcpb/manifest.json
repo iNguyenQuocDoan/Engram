@@ -1,0 +1,44 @@
+{
+  "manifest_version": "0.3",
+  "name": "trailnote",
+  "display_name": "Trailnote",
+  "version": "0.1.0",
+  "description": "Per-project memory for AI agents, kept as Markdown in the project's .memory/ folder. Runs on your machine, no account.",
+  "author": {
+    "name": "iNguyenQuocDoan",
+    "url": "https://github.com/iNguyenQuocDoan"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iNguyenQuocDoan/Trailnote"
+  },
+  "homepage": "https://github.com/iNguyenQuocDoan/Trailnote",
+  "support": "https://github.com/iNguyenQuocDoan/Trailnote/issues",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["memory", "markdown", "notes", "agents-md", "local-first"],
+  "server": {
+    "type": "binary",
+    "entry_point": "server/trailnote.exe",
+    "mcp_config": {
+      "command": "${__dirname}/server/trailnote.exe",
+      "args": ["mcp", "--root", "${user_config.project}"]
+    }
+  },
+  "user_config": {
+    "project": {
+      "type": "directory",
+      "title": "Project folder",
+      "description": "The project whose .memory/ notes Claude reads and adds to. Set it up first with `trailnote init` or the Trailnote app.",
+      "required": true
+    }
+  },
+  "tools": [
+    { "name": "list_notes", "description": "List the project's notes: id, title, category and tags." },
+    { "name": "search_notes", "description": "Find notes that contain every word of the query." },
+    { "name": "read_note", "description": "Read the full text of one note." },
+    { "name": "create_note", "description": "Save a new note. Never overwrites, and refuses content that looks like a credential." }
+  ],
+  "compatibility": {
+    "platforms": ["win32"]
+  }
+}

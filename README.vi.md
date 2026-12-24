@@ -89,6 +89,8 @@ Plugin cho Claude Code nối MCP server ở mọi dự án. Nó kèm một skill
 /plugin install trailnote@inguyenquocdoan
 ```
 
+Với Claude Desktop trên Windows, tải `trailnote-0.1.0-windows-x64.mcpb` ở [bản phát hành mới nhất](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest) rồi mở bằng Claude Desktop. Nó hỏi thư mục dự án có ghi chú cần dùng. Gói này có sẵn `trailnote.exe`, không cần cài thêm gì.
+
 Nếu chỉ cần MCP, chạy trong thư mục dự án:
 
 ```sh
@@ -211,6 +213,7 @@ crates/
     src/main.rs  các lệnh Tauri, mỗi lệnh gọi thẳng một hàm của trailnote-core
     ui/          HTML, CSS, JS thuần, không cần Node hay bundler
 plugins/trailnote/  plugin Claude Code: MCP server và skill project-memory
+mcpb/            manifest của extension cho Claude Desktop; server.json để đăng lên MCP Registry
 ```
 
 Toàn bộ logic nằm ở `trailnote-core`. CLI, MCP server và app chỉ là lớp mỏng gọi cùng các hàm `Workspace::docs`, `read`, `create`, `save`, `import`, `search`, `classify`, `duplicates`, `sync`. Vì mỗi lần gọi đều đọc thẳng từ thư mục, không có cache nào bị lệch khi người dùng hoặc agent sửa file bên ngoài.

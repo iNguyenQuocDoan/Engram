@@ -74,6 +74,10 @@ The plugin connects the MCP server in every project and adds a skill that tells 
 /plugin install trailnote@inguyenquocdoan
 ```
 
+### Claude Desktop
+
+On Windows, download `trailnote-0.1.0-windows-x64.mcpb` from the [latest release](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest) and open it with Claude Desktop. It asks for the project folder whose notes Claude should use. The extension carries its own `trailnote.exe`, so nothing else needs installing.
+
 ### MCP only
 
 Claude Code, from the project folder:
@@ -130,6 +134,7 @@ crates/
   trailnote-cli/    the `trailnote` binary, including the MCP server (src/mcp.rs, plain JSON-RPC, no SDK)
   trailnote-app/    Tauri 2 desktop app; the UI is plain HTML, CSS and JS with no build step
 plugins/trailnote/  Claude Code plugin: the MCP server and the project-memory skill
+mcpb/            Claude Desktop extension manifest; server.json lists it in the MCP Registry
 ```
 
 All the logic lives in `trailnote-core`. The CLI, the MCP server and the app are thin layers over it. Every call reads the folder again, so nothing goes stale when files change outside Trailnote.
