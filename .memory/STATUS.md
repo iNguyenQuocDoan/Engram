@@ -10,7 +10,7 @@ category: tiến độ
 ## In Progress
 | Việc | Trạng thái | Đang chờ gì | Bước tiếp theo |
 |------|------------|-------------|----------------|
-| Đăng lên danh sách MCP (awesome-mcp-servers, MCP Registry) | Đang làm | Chủ repo duyệt nội dung từng lần gửi | Soạn nội dung gửi |
+| Đăng lên awesome-mcp-servers | Tạm dừng | Danh sách chỉ nhận server đã có trang trên Glama; chủ repo thêm repo trên glama.ai | Soạn dòng mục "Knowledge & Memory", chủ repo duyệt rồi mới mở PR |
 
 ## Next
 - Việc sẽ làm sau, theo thứ tự ưu tiên:
@@ -27,4 +27,5 @@ category: tiến độ
 - 2026-12-24: đổi tên Engram thành Trailnote (commit `1e02d8a`), repo GitHub thành iNguyenQuocDoan/Trailnote (link cũ tự chuyển hướng), mô tả mới, 18 topic. CI xanh cả Windows, Ubuntu, macOS.
 - 2026-12-24: release v0.1.0 (https://github.com/iNguyenQuocDoan/Trailnote/releases/tag/v0.1.0): `trailnote-0.1.0-windows-x64.zip` gồm `trailnote.exe`, `trailnote-app.exe`, license, README; `SHA256SUMS.txt` (LF, `sha256sum -c` qua).
 - 2026-12-24: extension Claude Desktop `trailnote-0.1.0-windows-x64.mcpb` (manifest ở `mcpb/manifest.json`, đóng gói bằng `npx @anthropic-ai/mcpb pack mcpb <file>` sau khi chép `target/release/trailnote.exe` vào `mcpb/server/`), đã đưa lên release v0.1.0. Đã thử chạy lệnh trong manifest sau khi giải nén. Chưa cài thử trong Claude Desktop. `server.json` qua `mcp-publisher validate`.
+- 2026-12-24: đăng `io.github.iNguyenQuocDoan/trailnote` 0.1.0 lên MCP Registry (`mcp-publisher login github` rồi `publish`). API `registry.modelcontextprotocol.io/v0/servers?search=trailnote` trả về bản này, `status: active`. Bản mới thì sửa `version`, link `.mcpb` và `fileSha256` trong `server.json` rồi `publish` lại.
 
