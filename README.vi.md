@@ -74,7 +74,14 @@ engram search token hết hạn
 
 Cần cài lệnh `engram` vào PATH trước (`cargo install --path crates/engram-cli`).
 
-Claude Code, chạy trong thư mục dự án:
+Plugin cho Claude Code nối MCP server ở mọi dự án. Nó kèm một skill dặn Claude khi nào đọc ghi chú và điều gì đáng lưu:
+
+```
+/plugin marketplace add iNguyenQuocDoan/Engram
+/plugin install engram@inguyenquocdoan
+```
+
+Nếu chỉ cần MCP, chạy trong thư mục dự án:
 
 ```sh
 claude mcp add engram -- engram mcp
@@ -189,11 +196,13 @@ crates/
     src/agents.rs       mục engram trong AGENTS.md
     src/registry.rs     danh sách workspace, mẫu cho dự án mới
     src/claude.rs       thêm import vào CLAUDE.md
+    src/secrets.rs      nhận ra token, key, mật khẩu trước khi lưu
   engram-cli/    binary `engram`, chỉ phân tích tham số rồi gọi engram-core
     src/mcp.rs   MCP server (JSON-RPC qua stdio, không dùng SDK)
   engram-app/    ứng dụng Tauri 2
     src/main.rs  các lệnh Tauri, mỗi lệnh gọi thẳng một hàm của engram-core
     ui/          HTML, CSS, JS thuần, không cần Node hay bundler
+plugins/engram/  plugin Claude Code: MCP server và skill project-memory
 ```
 
 Toàn bộ logic nằm ở `engram-core`. CLI, MCP server và app chỉ là lớp mỏng gọi cùng các hàm `Workspace::docs`, `read`, `create`, `save`, `import`, `search`, `classify`, `duplicates`, `sync`. Vì mỗi lần gọi đều đọc thẳng từ thư mục, không có cache nào bị lệch khi người dùng hoặc agent sửa file bên ngoài.

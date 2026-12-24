@@ -57,6 +57,19 @@ Engram changes nothing in `AGENTS.md` outside its own markers.
 
 ## Connect an agent over MCP
 
+All of these run the `engram` command, so install it first and make sure it is on your `PATH`.
+
+### Claude Code plugin
+
+The plugin connects the MCP server in every project and adds a skill that tells Claude when to read the notes and what is worth saving:
+
+```
+/plugin marketplace add iNguyenQuocDoan/Engram
+/plugin install engram@inguyenquocdoan
+```
+
+### MCP only
+
 Claude Code, from the project folder:
 
 ```sh
@@ -110,6 +123,7 @@ crates/
   engram-core/   library: workspace, import, search, frontmatter, registry, AGENTS.md section, Claude Code connection
   engram-cli/    the `engram` binary, including the MCP server (src/mcp.rs, plain JSON-RPC, no SDK)
   engram-app/    Tauri 2 desktop app; the UI is plain HTML, CSS and JS with no build step
+plugins/engram/  Claude Code plugin: the MCP server and the project-memory skill
 ```
 
 All the logic lives in `engram-core`. The CLI, the MCP server and the app are thin layers over it. Every call reads the folder again, so nothing goes stale when files change outside Engram.

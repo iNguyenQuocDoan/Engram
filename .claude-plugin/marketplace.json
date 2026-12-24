@@ -1,0 +1,17 @@
+{
+  "name": "inguyenquocdoan",
+  "description": "Engram: local, Markdown-based memory for AI coding agents.",
+  "owner": {
+    "name": "iNguyenQuocDoan",
+    "url": "https://github.com/iNguyenQuocDoan"
+  },
+  "plugins": [
+    {
+      "name": "engram",
+      "source": "./plugins/engram",
+      "description": "Per-project memory kept as Markdown in .memory/, served to Claude over a local MCP server. No account, no cloud.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}
