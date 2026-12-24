@@ -25,6 +25,16 @@ Each project keeps its memory as plain Markdown files in a `.memory/` folder, ne
 - **Says who may change what.** Agents may update `STATUS.md` and `KNOWN_ISSUES.md` by themselves. They must ask before changing any other existing note. This is an instruction to the agent, not a lock on the files.
 - **Watches the files.** The app refreshes the list and the index when an agent or another editor changes `.memory/`.
 
+## Why not just CLAUDE.md?
+
+You can keep using CLAUDE.md. Trailnote covers what it does not:
+
+- **CLAUDE.md is loaded whole into every session.** It works for a page of standing rules. Months of decisions, bug causes and status updates do not fit there. Trailnote keeps one file per note and an index, so the agent opens only the notes the task needs.
+- **Claude Code's auto memory stays on your machine, outside the repository.** Teammates and CI never see it. `.memory/` is committed with the code, so the whole team reads the same notes and reviews changes to them in pull requests.
+- **CLAUDE.md is for Claude Code only.** `.memory/` is plain Markdown with a section in `AGENTS.md`, so Codex, Cursor and other agents read the same notes.
+
+[basic-memory](https://github.com/basicmachines-co/basic-memory) also keeps memory as Markdown on your disk. It builds one knowledge base, in `~/basic-memory` by default, with semantic search and a knowledge graph, and shares it with a team through its paid cloud. Trailnote keeps a separate memory inside each repository and shares it through git. Its search matches words, not meaning. It is a single Rust executable, with no Python to install.
+
 ## Install
 
 On Windows, download `trailnote-0.1.0-windows-x64.zip` from the [latest release](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest). It holds `trailnote.exe` (the command and the MCP server) and `trailnote-app.exe` (the desktop app). Put `trailnote.exe` in a folder on your `PATH`.
@@ -74,6 +84,8 @@ The plugin connects the MCP server in every project and adds a skill that tells 
 /plugin install trailnote@inguyenquocdoan
 ```
 
+Then run `trailnote connect claude` once in each project, so every session starts with the index of notes (see below).
+
 ### Claude Desktop
 
 On Windows, download `trailnote-0.1.0-windows-x64.mcpb` from the [latest release](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest) and open it with Claude Desktop. It asks for the project folder whose notes Claude should use. The extension carries its own `trailnote.exe`, so nothing else needs installing.
@@ -106,7 +118,7 @@ args = ["mcp"]
 
 The server finds the project from the folder the agent starts it in. If the agent starts it somewhere else, pass `trailnote mcp --root /path/to/project`.
 
-Claude Code does not read `AGENTS.md` when the project has a `CLAUDE.md`, and versions before 2.1.277 never do. Run `trailnote connect claude` in the project to add the line `@AGENTS.md` to its `CLAUDE.md`. The rest of the file stays as it is.
+Claude Code does not read `AGENTS.md` when the project has a `CLAUDE.md`, and versions before 2.1.277 never do. Run `trailnote connect claude` in the project to add the lines `@AGENTS.md` and `@.memory/INDEX.md` to its `CLAUDE.md`. The rest of the file stays as it is. The index is imported as well because an agent told only to read it first often answers without looking. The plugin and the MCP server do not do this for you.
 
 ## Commands
 
@@ -120,7 +132,7 @@ Claude Code does not read `AGENTS.md` when the project has a `CLAUDE.md`, and ve
 | `trailnote tag NOTE [--category C \| --clear-category] [--add T]... [--remove T]...` | Change a note's category and tags |
 | `trailnote dupes` | List notes with identical content |
 | `trailnote sync` | Rebuild `INDEX.md` and the `AGENTS.md` section after editing files by hand |
-| `trailnote connect claude [--global]` | Add `@AGENTS.md` to the project's `CLAUDE.md`. With `--global`, add the template's `RULES.md` to your own `CLAUDE.md` instead |
+| `trailnote connect claude [--global]` | Add `@AGENTS.md` and `@.memory/INDEX.md` to the project's `CLAUDE.md`. With `--global`, add the template's `RULES.md` to your own `CLAUDE.md` instead |
 | `trailnote mcp [--root PATH]` | Run the MCP server over stdio |
 | `trailnote workspace list` / `remove N` | List registered projects, or forget one (its files stay where they are) |
 

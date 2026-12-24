@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use anyhow::{Context, Result, bail};
 
 use crate::registry::{self, RULES_FILE};
-use crate::{AGENTS_FILE, Workspace};
+use crate::{AGENTS_FILE, INDEX_FILE, MEMORY_DIR, Workspace};
 
 const CLAUDE_FILE: &str = "CLAUDE.md";
 
@@ -18,8 +18,9 @@ pub struct Connected {
     pub added: bool,
 }
 
-/// Makes Claude Code read the project's AGENTS.md. Older versions never read it
-/// by themselves, and newer ones skip it when the project has a CLAUDE.md.
+/// Makes Claude Code read the project's AGENTS.md and the index of its notes. Older versions
+/// never read AGENTS.md by themselves, and newer ones skip it when the project has a CLAUDE.md.
+/// The index goes in too: told only to read it first, small models often answer without looking.
 pub fn connect_project(home: &Path, ws: &Workspace) -> Result<Connected> {
     if registry::is_template(home, ws)? {
         bail!("the template is not a project; connect a project instead");
@@ -31,7 +32,7 @@ pub fn connect_project(home: &Path, ws: &Workspace) -> Result<Connected> {
     if file.exists() && fs::canonicalize(&file)? == fs::canonicalize(&agents)? {
         return Ok(Connected { file, added: false });
     }
-    add_import(file, &format!("@{AGENTS_FILE}"))
+    add_imports(file, &[&format!("@{AGENTS_FILE}"), &format!("@{MEMORY_DIR}/{INDEX_FILE}")])
 }
 
 /// Claude Code's own folder: `CLAUDE_CONFIG_DIR`, otherwise `~/.claude`.
@@ -53,16 +54,18 @@ pub fn connect_rules(home: &Path, user_home: &Path, config_dir: &Path) -> Result
     // Claude Code wants forward slashes on Windows, and `\` before each space.
     let path = if cfg!(windows) { path.replace('\\', "/") } else { path };
     fs::create_dir_all(config_dir).with_context(|| format!("cannot create {}", config_dir.display()))?;
-    add_import(config_dir.join(CLAUDE_FILE), &format!("@{}", path.replace(' ', "\\ ")))
+    add_imports(config_dir.join(CLAUDE_FILE), &[&format!("@{}", path.replace(' ', "\\ "))])
 }
 
-fn add_import(file: PathBuf, import: &str) -> Result<Connected> {
+/// Appends the imports the file does not have yet, as one block.
+fn add_imports(file: PathBuf, imports: &[&str]) -> Result<Connected> {
     let mut text = match fs::read_to_string(&file) {
         Ok(text) => text,
         Err(e) if e.kind() == ErrorKind::NotFound => String::new(),
         Err(e) => return Err(e).with_context(|| format!("cannot read {}", file.display())),
     };
-    if has_import(&text, import) {
+    let missing: Vec<&str> = imports.iter().copied().filter(|import| !has_import(&text, import)).collect();
+    if missing.is_empty() {
         return Ok(Connected { file, added: false });
     }
     let eol = if text.contains("\r\n") { "\r\n" } else { "\n" };
@@ -72,8 +75,10 @@ fn add_import(file: PathBuf, import: &str) -> Result<Connected> {
         }
         text.push_str(eol);
     }
-    text.push_str(import);
-    text.push_str(eol);
+    for import in missing {
+        text.push_str(import);
+        text.push_str(eol);
+    }
     fs::write(&file, text).with_context(|| format!("cannot write {}", file.display()))?;
     Ok(Connected { file, added: true })
 }
@@ -125,24 +130,34 @@ mod tests {
         let (home, ws) = project();
         let done = connect_project(home.path(), &ws).unwrap();
         assert_eq!(done, Connected { file: ws.root().join("CLAUDE.md"), added: true });
-        assert_eq!(fs::read_to_string(done.file).unwrap(), "@AGENTS.md\n");
+        assert_eq!(fs::read_to_string(done.file).unwrap(), "@AGENTS.md\n@.memory/INDEX.md\n");
         assert!(!connect_project(home.path(), &ws).unwrap().added);
     }
 
     #[test]
-    fn adds_one_line_and_keeps_the_users_text() {
+    fn adds_the_imports_and_keeps_the_users_text() {
         for (before, after) in [
-            ("# Rules\nBe nice.\n", "# Rules\nBe nice.\n\n@AGENTS.md\n"),
-            ("no newline at end", "no newline at end\n\n@AGENTS.md\n"),
-            ("# Rules  \r\nBe nice.\r\n", "# Rules  \r\nBe nice.\r\n\r\n@AGENTS.md\r\n"),
+            ("# Rules\nBe nice.\n", "# Rules\nBe nice.\n\n@AGENTS.md\n@.memory/INDEX.md\n"),
+            ("no newline at end", "no newline at end\n\n@AGENTS.md\n@.memory/INDEX.md\n"),
+            ("# Rules  \r\nBe nice.\r\n", "# Rules  \r\nBe nice.\r\n\r\n@AGENTS.md\r\n@.memory/INDEX.md\r\n"),
         ] {
             assert_eq!(connect_twice(before), (after.to_string(), after.to_string()));
         }
     }
 
     #[test]
-    fn leaves_an_existing_import_alone() {
-        for text in ["@AGENTS.md\n\nMore.\n", "See @AGENTS.md for the rules.\n", "- @AGENTS.md"] {
+    fn a_project_connected_before_gets_only_the_index() {
+        let after = "# Rules\n\n@AGENTS.md\n\n@.memory/INDEX.md\n";
+        assert_eq!(connect_twice("# Rules\n\n@AGENTS.md\n"), (after.to_string(), after.to_string()));
+    }
+
+    #[test]
+    fn leaves_existing_imports_alone() {
+        for text in [
+            "@AGENTS.md\n@.memory/INDEX.md\n\nMore.\n",
+            "See @AGENTS.md and @.memory/INDEX.md for the rules.\n",
+            "- @.memory/INDEX.md\n- @AGENTS.md",
+        ] {
             assert_eq!(connect_twice(text).0, text);
         }
     }
@@ -159,7 +174,7 @@ mod tests {
             "@AGENTS.md.bak\n",
             "me@AGENTS.md\n",
         ] {
-            assert_eq!(connect_twice(text).1, format!("{text}\n@AGENTS.md\n"));
+            assert_eq!(connect_twice(text).1, format!("{text}\n@AGENTS.md\n@.memory/INDEX.md\n"));
         }
     }
 

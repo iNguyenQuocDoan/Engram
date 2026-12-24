@@ -100,7 +100,7 @@ enum Cmd {
 
 #[derive(Subcommand)]
 enum ConnectCmd {
-    /// Add `@AGENTS.md` to the project's CLAUDE.md
+    /// Add `@AGENTS.md` and `@.memory/INDEX.md` to the project's CLAUDE.md
     Claude {
         /// Instead, add the template's RULES.md to your own CLAUDE.md, for every project
         #[arg(long)]

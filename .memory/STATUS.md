@@ -10,6 +10,7 @@ category: tiến độ
 ## In Progress
 | Việc | Trạng thái | Đang chờ gì | Bước tiếp theo |
 |------|------------|-------------|----------------|
+| Cài thử `.mcpb` trong Claude Desktop | Đang làm | Chủ repo cài file trong app | Kiểm tra log và gọi tool trong Claude Desktop |
 | Đăng lên awesome-mcp-servers | Tạm dừng | Danh sách chỉ nhận server đã có trang trên Glama; chủ repo thêm repo trên glama.ai | Soạn dòng mục "Knowledge & Memory", chủ repo duyệt rồi mới mở PR |
 
 ## Next
@@ -28,4 +29,6 @@ category: tiến độ
 - 2026-12-24: release v0.1.0 (https://github.com/iNguyenQuocDoan/Trailnote/releases/tag/v0.1.0): `trailnote-0.1.0-windows-x64.zip` gồm `trailnote.exe`, `trailnote-app.exe`, license, README; `SHA256SUMS.txt` (LF, `sha256sum -c` qua).
 - 2026-12-24: extension Claude Desktop `trailnote-0.1.0-windows-x64.mcpb` (manifest ở `mcpb/manifest.json`, đóng gói bằng `npx @anthropic-ai/mcpb pack mcpb <file>` sau khi chép `target/release/trailnote.exe` vào `mcpb/server/`), đã đưa lên release v0.1.0. Đã thử chạy lệnh trong manifest sau khi giải nén. Chưa cài thử trong Claude Desktop. `server.json` qua `mcp-publisher validate`.
 - 2026-12-24: đăng `io.github.iNguyenQuocDoan/trailnote` 0.1.0 lên MCP Registry (`mcp-publisher login github` rồi `publish`). API `registry.modelcontextprotocol.io/v0/servers?search=trailnote` trả về bản này, `status: active`. Bản mới thì sửa `version`, link `.mcpb` và `fileSha256` trong `server.json` rồi `publish` lại.
+- 2026-12-24: README (cả hai bản) có mục "Why not just CLAUDE.md?", so sánh thêm với basic-memory. Chụp lại `docs/images/ghi-chu.png` bằng app thật (tiêu đề Trailnote, dự án mẫu `shop-api` trong `TRAILNOTE_HOME` riêng).
+- 2026-12-24: thử plugin từ marketplace GitHub: cài được, MCP kết nối, skill nạp; agent không chắc tra ghi chú (ISSUE-004). Đã sửa: `connect claude` import thêm `@.memory/INDEX.md`, Haiku đúng 4/4. Đã gỡ plugin và marketplace sau khi thử.
 

@@ -18,6 +18,16 @@ Hướng dẫn sử dụng từng bước: [docs/huong-dan.md](docs/huong-dan.md
 
 Viết cho Windows, macOS và Linux. Hiện mới chạy thử trên Windows 11.
 
+## Sao không dùng CLAUDE.md?
+
+Vẫn dùng CLAUDE.md được. Trailnote lo phần CLAUDE.md không làm:
+
+- **CLAUDE.md được nạp nguyên file vào mọi phiên.** Nó hợp với một trang luật cố định. Quyết định, nguyên nhân lỗi và tiến độ tích lại qua nhiều tháng thì không nhét vừa. Trailnote để mỗi ghi chú một file, kèm mục lục, nên agent chỉ mở những ghi chú việc đang làm cần tới.
+- **Auto memory của Claude Code nằm trên máy bạn, ngoài repo.** Người khác trong nhóm và CI không thấy. `.memory/` được commit cùng code, nên cả nhóm đọc cùng một bộ ghi chú và duyệt thay đổi trong pull request.
+- **CLAUDE.md chỉ dành cho Claude Code.** `.memory/` là Markdown thường kèm một đoạn trong `AGENTS.md`, nên Codex, Cursor và các agent khác đọc chung.
+
+[basic-memory](https://github.com/basicmachines-co/basic-memory) cũng lưu bộ nhớ dạng Markdown trên máy. Nó gom thành một kho kiến thức, mặc định ở `~/basic-memory`, có tìm theo nghĩa và đồ thị liên kết, và chia sẻ cho nhóm qua dịch vụ cloud trả phí. Trailnote giữ bộ nhớ riêng trong từng repo và chia sẻ qua git. Tìm kiếm của Trailnote chỉ khớp theo từ, không theo nghĩa. Trailnote là một file exe Rust, không cần cài Python.
+
 ## Tải bản dựng sẵn
 
 Trên Windows, tải `trailnote-0.1.0-windows-x64.zip` ở [bản phát hành mới nhất](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest). Trong đó có `trailnote.exe` (dòng lệnh và MCP server) và `trailnote-app.exe` (ứng dụng desktop). Đặt `trailnote.exe` vào một thư mục nằm trong `PATH`.
@@ -44,7 +54,7 @@ Trong app:
 - Cột trái lọc theo phân loại và tag. Ô tìm kiếm tìm ghi chú chứa đủ mọi từ.
 - **Tìm trùng lặp** liệt kê các ghi chú có nội dung giống nhau.
 - **Mẫu cho dự án mới**: ghi chú ở đây được chép vào mỗi dự án mới thêm (dự án chưa có `.memory/`). Lần đầu có sẵn 8 file: `ARCHITECTURE` và `DECISIONS` (SA), `REQUIREMENTS` (BA), `TESTING` (QA), `CONVENTIONS` (quy ước riêng của dự án), `KNOWN_ISSUES` (lỗi đã gặp), `STATUS` (tiến độ), `RULES` (quy tắc làm việc của bạn, không chép vào dự án). Sửa, thêm, xoá tuỳ ý.
-- **Kết nối Claude Code** thêm dòng `@AGENTS.md` vào `CLAUDE.md` của dự án đang mở. Nút **Kết nối RULES.md với Claude Code** trong phần mẫu thêm `RULES.md` vào `CLAUDE.md` của riêng bạn, dùng cho mọi dự án.
+- **Kết nối Claude Code** thêm dòng `@AGENTS.md` và `@.memory/INDEX.md` vào `CLAUDE.md` của dự án đang mở. Nút **Kết nối RULES.md với Claude Code** trong phần mẫu thêm `RULES.md` vào `CLAUDE.md` của riêng bạn, dùng cho mọi dự án.
 - App theo dõi `.memory/` của dự án đang mở. Khi agent hoặc editor khác thêm, sửa, xoá file, danh sách và `INDEX.md` tự cập nhật.
 
 Muốn tạo bộ cài (`.msi`, `.dmg`, `.deb`...) thì cài Tauri CLI rồi build:
@@ -88,6 +98,8 @@ Plugin cho Claude Code nối MCP server ở mọi dự án. Nó kèm một skill
 /plugin marketplace add iNguyenQuocDoan/Trailnote
 /plugin install trailnote@inguyenquocdoan
 ```
+
+Sau đó chạy `trailnote connect claude` một lần trong mỗi dự án, để phiên nào cũng bắt đầu với mục lục ghi chú. Plugin không tự làm việc này.
 
 Với Claude Desktop trên Windows, tải `trailnote-0.1.0-windows-x64.mcpb` ở [bản phát hành mới nhất](https://github.com/iNguyenQuocDoan/Trailnote/releases/latest) rồi mở bằng Claude Desktop. Nó hỏi thư mục dự án có ghi chú cần dùng. Gói này có sẵn `trailnote.exe`, không cần cài thêm gì.
 
@@ -145,7 +157,7 @@ my-project/
 | `trailnote tag NOTE [--category C \| --clear-category] [--add T]... [--remove T]...` | Đổi category và tag. |
 | `trailnote dupes` | Liệt kê các ghi chú trong `.memory/` có nội dung giống nhau. |
 | `trailnote sync` | Tạo lại `INDEX.md` và mục trong `AGENTS.md`. Chạy sau khi sửa file bằng tay. |
-| `trailnote connect claude [--global]` | Thêm `@AGENTS.md` vào `CLAUDE.md` của dự án. Có `--global` thì thêm `RULES.md` của mẫu vào `CLAUDE.md` của riêng bạn. Chạy lại không sao. |
+| `trailnote connect claude [--global]` | Thêm `@AGENTS.md` và `@.memory/INDEX.md` vào `CLAUDE.md` của dự án. Có `--global` thì thêm `RULES.md` của mẫu vào `CLAUDE.md` của riêng bạn. Chạy lại không sao. |
 | `trailnote mcp [--root PATH]` | Chạy MCP server qua stdio cho agent. |
 
 `NOTE` là đường dẫn bên trong `.memory/`, có hoặc không có đuôi `.md`: `auth`, `backend/db.md`, `.memory/backend/db.md` đều được.

@@ -81,7 +81,7 @@ Caused by:
 Một phiên Claude Code khác chạy MCP thẳng từ `target/release/engram.exe` (MCP của một dự án khác, hai tiến trình). Windows khoá file exe đang chạy. Lỗi xảy ra trước khi chép sang `~/.cargo/bin`, nên bản cài vẫn là bản cũ.
 
 ### Fix
-Cài bằng thư mục build riêng: `cargo install --locked --path crates/trailnote-cli -j 1 --target-dir <thư mục tạm>`. MCP của repo này chạy `~/.cargo/bin/trailnote.exe`, không chạy file trong `target/`. Cấu hình MCP của dự án kia vẫn trỏ vào `target/release`, chưa sửa.
+Cài bằng thư mục build riêng: `cargo install --locked --path crates/trailnote-cli -j 1 --target-dir <thư mục tạm>`. MCP của repo này chạy `~/.cargo/bin/trailnote.exe`, không chạy file trong `target/`. Ngày 2026-12-24 cấu hình MCP của dự án kia cũng đã đổi sang `~/.cargo/bin/trailnote.exe`.
 
 ### Prevention
 Cấu hình MCP trỏ vào bản đã cài, không trỏ vào `target/`.
@@ -102,3 +102,25 @@ Cấu hình MCP trỏ vào bản đã cài, không trỏ vào `target/`.
 ### Prevention
 Kiểm tra tên trên crates.io, npm và GitHub trước khi đặt tên dự án. Regression test: `registry::tests::the_old_engram_folder_is_used_until_a_trailnote_folder_exists`, `agents::tests::moves_a_section_written_by_engram`.
 
+## ISSUE-004: agent trong Claude Code không tra ghi chú
+
+- Date: 2026-12-24
+- Status: Resolved
+- Severity: trung bình, bộ nhớ có thể bị bỏ qua
+- Affected: Claude Code (thử trên 2.1.226), plugin `trailnote@inguyenquocdoan`, `trailnote connect claude`
+
+### Problem
+Dự án tạm có `.memory/deploy.md`, cài plugin từ marketplace GitHub (scope local). Hỏi `claude -p --model haiku` "Deploy mất bao lâu, có được deploy thứ Sáu không?". Kết quả:
+- Chỉ có plugin: đúng 2/3 lần.
+- Thêm `CLAUDE.md` chứa `@AGENTS.md` (cách `connect` cũ): đúng 1/3 lần.
+
+Lần sai thì không tra gì, hoặc đọc STATUS.md rồi kết luận sai. Không lần nào gọi tool MCP: Read có sẵn, còn tool MCP phải nạp qua ToolSearch.
+
+### Root Cause
+Claude Code 2.1.226 không đọc `AGENTS.md`. Phép thử: đặt một từ đánh dấu trong `AGENTS.md` thì Haiku và Sonnet đều không thấy, đặt trong `CLAUDE.md` thì thấy. Khi `AGENTS.md` đã được import, agent chỉ có lời dặn "đọc `.memory/INDEX.md` trước", và model nhỏ hay bỏ qua lời dặn đó. Plugin cũng không đưa gì vào ngữ cảnh lúc bắt đầu phiên.
+
+### Fix
+`connect_project` thêm cả `@.memory/INDEX.md` vào `CLAUDE.md`. Dự án đã kết nối từ trước chỉ được thêm dòng đó. Với bản đã cài: đúng 4/4 lần, lần nào cũng mở `deploy.md`. Thử trước đó bằng cách viết tay hai dòng import: cũng đúng 4/4. README nói rõ plugin không tự làm việc này.
+
+### Prevention
+Regression test: `claude::tests::a_project_connected_before_gets_only_the_index`, `claude::tests::creates_a_missing_claude_md`. Mỗi khi sửa `connect`, skill hay lời dặn trong `AGENTS.md`, chạy lại phép thử trên vài lần với Haiku.

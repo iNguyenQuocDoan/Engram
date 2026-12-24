@@ -67,9 +67,9 @@ Ghi chú mẫu chỉ có khung và hướng dẫn đặt trong `<!-- -->`. Khôn
 
 Claude Code bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản trước 2.1.277 không bao giờ đọc. Thêm lệnh `trailnote connect claude` và nút tương ứng trong app:
 
-- Trong dự án: thêm dòng `@AGENTS.md` vào `CLAUDE.md`, tạo file nếu chưa có.
+- Trong dự án: thêm dòng `@AGENTS.md` và `@.memory/INDEX.md` vào `CLAUDE.md`, tạo file nếu chưa có. Mục lục vào luôn vì khi chỉ có lời dặn đọc nó trước, Haiku trả lời mà không tra 3/6 lần; có mục lục trong ngữ cảnh thì 8/8 lần mở đúng ghi chú (ISSUE-004).
 - Với `--global`: thêm dòng trỏ tới `RULES.md` vào `~/.claude/CLAUDE.md`.
-- Đã có dòng đó thì không thêm lần nữa. Phần chữ còn lại giữ nguyên.
+- Dòng nào đã có thì không thêm lần nữa. Phần chữ còn lại giữ nguyên.
 - Chỉ chạy khi người dùng bấm hoặc gõ lệnh. `init` và `sync` không sửa `CLAUDE.md`.
 - `CLAUDE.md` của dự án không chứa đường dẫn trên máy người dùng, vì file đó thường được commit.
 
@@ -102,7 +102,7 @@ GitHub Actions chạy test của `trailnote-core` và `trailnote-cli` trên Wind
 - [x] Thêm dự án mới: có đủ 7 ghi chú lõi, không có `RULES.md`.
 - [x] Thêm lại dự án cũ dùng tên ghi chú khác (`kien-truc.md`, `quy-uoc.md`...): không ghi chú nào đổi, không có ghi chú mới.
 - [x] Mẫu có sẵn của người dùng giữ nguyên từng byte, trừ `INDEX.md`.
-- [x] `connect claude` chạy hai lần chỉ có một dòng `@AGENTS.md`; chữ có sẵn trong `CLAUDE.md` không đổi. Bản `--global` cũng vậy.
+- [x] `connect claude` chạy hai lần chỉ có một dòng `@AGENTS.md` và một dòng `@.memory/INDEX.md`; chữ có sẵn trong `CLAUDE.md` không đổi. Bản `--global` cũng vậy.
 - [x] Một phiên Claude Code mới trong dự án thử đọc được cả `RULES.md` và mục Trailnote.
 - [x] `sync` trên mẫu không tạo `AGENTS.md`.
 - [ ] CI qua trên cả ba hệ điều hành.

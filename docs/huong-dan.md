@@ -115,11 +115,14 @@ Mục Trailnote thêm vào `AGENTS.md` dặn agent:
 
 Đây là lời dặn, không phải khoá file. Nên commit `.memory/` vào git để xem lại được mọi thay đổi.
 
-Codex, Cursor và nhiều agent khác tự đọc `AGENTS.md`. **Claude Code** bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản trước 2.1.277 không bao giờ đọc. Bấm **Kết nối Claude Code** (hay chạy `trailnote connect claude`) để Trailnote thêm dòng sau vào `CLAUDE.md` của dự án, phần còn lại giữ nguyên:
+Codex, Cursor và nhiều agent khác tự đọc `AGENTS.md`. **Claude Code** bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản trước 2.1.277 không bao giờ đọc. Bấm **Kết nối Claude Code** (hay chạy `trailnote connect claude`) để Trailnote thêm các dòng sau vào `CLAUDE.md` của dự án, phần còn lại giữ nguyên:
 
 ```markdown
 @AGENTS.md
+@.memory/INDEX.md
 ```
+
+Mục lục được đưa vào luôn vì agent chỉ được dặn "đọc mục lục trước" thì hay trả lời mà không tra. Dự án đã kết nối từ trước thì bấm lại một lần để thêm dòng thứ hai.
 
 Khi app đang mở một dự án, nó theo dõi thư mục `.memory/` của dự án đó. Agent hay editor khác thêm, sửa, xoá file thì danh sách ghi chú và `INDEX.md` tự cập nhật. Ghi chú bạn đang mở mà chưa sửa gì cũng tự hiện bản mới. Nếu bạn đang sửa dở, app giữ nguyên những gì bạn gõ, và khi lưu sẽ báo file đã bị sửa ở nơi khác.
 
