@@ -1,9 +1,9 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use engram_core::claude;
-use engram_core::registry::{self, Registry};
-use engram_core::{Doc, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, Workspace};
+use trailnote_core::claude;
+use trailnote_core::registry::{self, Registry};
+use trailnote_core::{Doc, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, Workspace};
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 
@@ -11,9 +11,9 @@ mod mcp;
 
 /// Markdown memory for AI agents, kept in each project's .memory/ folder.
 #[derive(Parser)]
-#[command(name = "engram", version)]
+#[command(name = "trailnote", version)]
 struct Cli {
-    /// Workspace name from `engram workspace list`, or @template for the notes
+    /// Workspace name from `trailnote workspace list`, or @template for the notes
     /// new projects start with (default: the project around the current folder)
     #[arg(short, long, global = true)]
     workspace: Option<String>,
@@ -85,7 +85,7 @@ enum Cmd {
     Dupes,
     /// Rebuild .memory/INDEX.md and the AGENTS.md section
     Sync,
-    /// Make an agent read engram's instructions without setting it up by hand
+    /// Make an agent read trailnote's instructions without setting it up by hand
     Connect {
         #[command(subcommand)]
         cmd: ConnectCmd,
@@ -127,7 +127,7 @@ fn main() -> Result<()> {
 }
 
 fn home() -> Result<PathBuf> {
-    registry::default_home().context("cannot find a config folder; set ENGRAM_HOME")
+    registry::default_home().context("cannot find a config folder; set TRAILNOTE_HOME")
 }
 
 fn registry() -> Result<Registry> {
@@ -137,7 +137,7 @@ fn registry() -> Result<Registry> {
 fn open(name: Option<&str>) -> Result<Workspace> {
     match name {
         Some(name) => registry::open_workspace(&home()?, name)
-            .context("see `engram workspace list` for the registered names"),
+            .context("see `trailnote workspace list` for the registered names"),
         None => Workspace::discover(&std::env::current_dir()?),
     }
 }
@@ -150,7 +150,7 @@ fn init(path: Option<PathBuf>, name: Option<String>) -> Result<()> {
     let (name, ws, copied) = registry::init_project(&home()?, &root, name)?;
     println!("workspace {name:?} ready at {}", ws.memory_dir().display());
     if copied > 0 {
-        println!("added {copied} notes from the template (edit it with `engram -w @template ...`)");
+        println!("added {copied} notes from the template (edit it with `trailnote -w @template ...`)");
     }
     Ok(())
 }
@@ -172,7 +172,7 @@ fn workspace(cmd: WorkspaceCmd) -> Result<()> {
     match cmd {
         WorkspaceCmd::List => {
             if reg.entries().is_empty() {
-                println!("no workspaces yet; run `engram init` in a project");
+                println!("no workspaces yet; run `trailnote init` in a project");
             }
             for e in reg.entries() {
                 let missing = if e.path.join(MEMORY_DIR).is_dir() { "" } else { "  (missing)" };
@@ -233,7 +233,7 @@ fn run(cmd: Cmd, ws: Workspace) -> Result<()> {
         Cmd::Edit { note } => {
             let path = ws.path_of(&note)?;
             if !path.is_file() {
-                bail!("no note {note:?}; see `engram list`");
+                bail!("no note {note:?}; see `trailnote list`");
             }
             open_editor(&path)?;
             ws.write_index()?;

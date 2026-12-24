@@ -1,19 +1,23 @@
 [package]
-name = "engram-app"
-description = "Desktop app for engram-core"
+name = "trailnote-app"
+description = "Desktop app for Trailnote, per-project Markdown memory for AI coding agents"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
 
 [[bin]]
-name = "engram-app"
+name = "trailnote-app"
 path = "src/main.rs"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-engram-core = { path = "../engram-core" }
+trailnote-core = { path = "../trailnote-core" }
 anyhow = "1"
 notify = "8"
 serde = { version = "1", features = ["derive"] }

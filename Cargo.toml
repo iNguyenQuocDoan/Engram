@@ -1,8 +1,12 @@
 [workspace]
-members = ["crates/engram-core", "crates/engram-cli", "crates/engram-app"]
+members = ["crates/trailnote-core", "crates/trailnote-cli", "crates/trailnote-app"]
 resolver = "3"
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/iNguyenQuocDoan/Trailnote"
+homepage = "https://github.com/iNguyenQuocDoan/Trailnote"
+keywords = ["ai-agents", "mcp", "memory", "markdown", "claude-code"]
+categories = ["command-line-utilities", "development-tools"]

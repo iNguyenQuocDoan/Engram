@@ -1,8 +1,8 @@
-# Đặc tả Engram
+# Đặc tả Trailnote
 
 Trạng thái: đã duyệt ngày 2026-12-21. Giai đoạn 1 đã code trên branch `feat/phase-1`, chưa merge.
 
-Engram giữ ghi chú dài hạn cho AI agent dưới dạng file Markdown trong `.memory/` của từng dự án. Tài liệu này ghi những gì sẽ thêm vào bản 0.1.0, theo thứ tự làm.
+Trailnote giữ ghi chú dài hạn cho AI agent dưới dạng file Markdown trong `.memory/` của từng dự án. Tài liệu này ghi những gì sẽ thêm vào bản 0.1.0, theo thứ tự làm.
 
 ## Nguyên tắc
 
@@ -10,13 +10,13 @@ Engram giữ ghi chú dài hạn cho AI agent dưới dạng file Markdown trong
 - Không âm thầm ghi đè hay xoá ghi chú. Không động vào chữ người dùng tự viết trong `AGENTS.md` và `CLAUDE.md`.
 - Không gọi AI hay dịch vụ ngoài, không vector database.
 - Dự án và mẫu đang có vẫn chạy được mà không phải sửa gì.
-- Dùng lại code có sẵn trong `engram-core`. Không thêm lớp trừu tượng cho nhu cầu chưa có.
+- Dùng lại code có sẵn trong `trailnote-core`. Không thêm lớp trừu tượng cho nhu cầu chưa có.
 
 ## Đã có trong 0.1.0
 
-- `INDEX.md` tự sinh, mục Engram trong `AGENTS.md` nằm giữa hai dòng đánh dấu.
+- `INDEX.md` tự sinh, mục Trailnote trong `AGENTS.md` nằm giữa hai dòng đánh dấu.
 - Nhập file và thư mục không ghi đè, tìm ghi chú trùng y hệt.
-- Phân loại, tag, tìm kiếm. Frontmatter giữ nguyên các khoá Engram không biết.
+- Phân loại, tag, tìm kiếm. Frontmatter giữ nguyên các khoá Trailnote không biết.
 - Một mẫu cho dự án mới, sửa được. Mẫu gốc trong code có 6 ghi chú.
 - App desktop, CLI, MCP server (`list_notes`, `search_notes`, `read_note`, `create_note`).
 
@@ -51,7 +51,7 @@ Ghi chú mẫu chỉ có khung và hướng dẫn đặt trong `<!-- -->`. Khôn
 
 ### 1.1 Quy tắc chung chỉ có một bản gốc
 
-- Bản gốc nằm ở `template/.memory/RULES.md` trong thư mục cấu hình Engram, sửa được trong app như hiện nay.
+- Bản gốc nằm ở `template/.memory/RULES.md` trong thư mục cấu hình Trailnote, sửa được trong app như hiện nay.
 - Thêm dự án mới thì chép mọi ghi chú của mẫu, trừ `RULES.md`.
 - Dự án đã có sẵn một bản `RULES.md` thì giữ nguyên bản đó.
 - `RULES.md` chỉ có trên máy người dùng, không nằm trong repo. Luật mà cả nhóm phải theo thì ghi ở `CONVENTIONS.md`.
@@ -60,12 +60,12 @@ Ghi chú mẫu chỉ có khung và hướng dẫn đặt trong `<!-- -->`. Khôn
 
 - Thêm `STATUS.md` và `RULES.md`. Mẫu gốc thành 8 file.
 - `CONVENTIONS.md` chỉ giữ phần riêng của dự án. Các luật chung chuyển sang `RULES.md`.
-- Repo Engram công khai, nên `RULES.md` trong code không chứa sở thích cá nhân.
+- Repo Trailnote công khai, nên `RULES.md` trong code không chứa sở thích cá nhân.
 - Người đã có mẫu thì mẫu không bị thay đổi.
 
 ### 1.3 Kết nối Claude Code
 
-Claude Code bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản trước 2.1.277 không bao giờ đọc. Thêm lệnh `engram connect claude` và nút tương ứng trong app:
+Claude Code bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản trước 2.1.277 không bao giờ đọc. Thêm lệnh `trailnote connect claude` và nút tương ứng trong app:
 
 - Trong dự án: thêm dòng `@AGENTS.md` vào `CLAUDE.md`, tạo file nếu chưa có.
 - Với `--global`: thêm dòng trỏ tới `RULES.md` vào `~/.claude/CLAUDE.md`.
@@ -77,7 +77,7 @@ Claude Code bỏ qua `AGENTS.md` khi dự án có `CLAUDE.md`, và các bản tr
 
 ### 1.4 Quyền sửa ghi chú
 
-Tách bộ nhớ vận hành khỏi tài liệu định hướng dự án. Mục Engram trong `AGENTS.md` và phần Documentation của `RULES.md` cùng ghi một luật:
+Tách bộ nhớ vận hành khỏi tài liệu định hướng dự án. Mục Trailnote trong `AGENTS.md` và phần Documentation của `RULES.md` cùng ghi một luật:
 
 | Ghi chú | Agent được làm gì |
 |---|---|
@@ -85,17 +85,17 @@ Tách bộ nhớ vận hành khỏi tài liệu định hướng dự án. Mục
 | `REQUIREMENTS.md`, `ARCHITECTURE.md`, `DECISIONS.md`, `RULES.md`, `AGENTS.md` | Đề xuất, được đồng ý mới sửa |
 | Ghi chú khác đã có | Như trên. Đổi tên và xoá cũng phải hỏi |
 | Ghi chú mới | Được tạo cho kiến thức đã xác minh, không được thay đổi yêu cầu, kiến trúc hay quyết định |
-| `INDEX.md` | Không sửa, Engram tự sinh |
+| `INDEX.md` | Không sửa, Trailnote tự sinh |
 
 Đây là lời dặn agent, không phải khoá file. MCP không có thêm công cụ sửa hay xoá. Agent sửa hai file vận hành như file bình thường.
 
 ### 1.5 Sửa lỗi
 
-`engram -w @template sync` tạo ra một `AGENTS.md` thừa trong thư mục mẫu. Với mẫu, `sync` chỉ được viết `INDEX.md`.
+`trailnote -w @template sync` tạo ra một `AGENTS.md` thừa trong thư mục mẫu. Với mẫu, `sync` chỉ được viết `INDEX.md`.
 
 ### 1.6 CI
 
-GitHub Actions chạy test của `engram-core` và `engram-cli` trên Windows, macOS, Linux. App chỉ build trên Windows.
+GitHub Actions chạy test của `trailnote-core` và `trailnote-cli` trên Windows, macOS, Linux. App chỉ build trên Windows.
 
 ### Xong khi
 
@@ -103,7 +103,7 @@ GitHub Actions chạy test của `engram-core` và `engram-cli` trên Windows, m
 - [x] Thêm lại dự án cũ dùng tên ghi chú khác (`kien-truc.md`, `quy-uoc.md`...): không ghi chú nào đổi, không có ghi chú mới.
 - [x] Mẫu có sẵn của người dùng giữ nguyên từng byte, trừ `INDEX.md`.
 - [x] `connect claude` chạy hai lần chỉ có một dòng `@AGENTS.md`; chữ có sẵn trong `CLAUDE.md` không đổi. Bản `--global` cũng vậy.
-- [x] Một phiên Claude Code mới trong dự án thử đọc được cả `RULES.md` và mục Engram.
+- [x] Một phiên Claude Code mới trong dự án thử đọc được cả `RULES.md` và mục Trailnote.
 - [x] `sync` trên mẫu không tạo `AGENTS.md`.
 - [ ] CI qua trên cả ba hệ điều hành.
 - [x] `docs/huong-dan.md`, `README.md`, `README.vi.md` khớp với hành vi mới.
@@ -129,9 +129,9 @@ last_verified: 2026-12-21
   - `archived`: chỉ giữ để tra cứu.
 - `last_verified`: ngày gần nhất có người đối chiếu nội dung với thực tế, dạng `YYYY-MM-DD`.
 - `INDEX.md` ghi `status` cạnh ghi chú không phải `active`, để agent biết trước khi mở. Ghi chú `archived` xếp cuối.
-- Engram không tự đổi `status`.
+- Trailnote không tự đổi `status`.
 
-### 2.2 Lệnh `engram check`
+### 2.2 Lệnh `trailnote check`
 
 Chỉ báo, không sửa. Có lỗi thì trả mã thoát khác 0. App hiện cùng danh sách. Kiểm tra:
 
@@ -140,7 +140,7 @@ Chỉ báo, không sửa. Có lỗi thì trả mã thoát khác 0. App hiện c�
 - Hai ADR trùng số trong `DECISIONS.md`.
 - `Superseded by ADR-xxx` trỏ tới ADR không tồn tại.
 
-Bỏ qua chữ trong khối code và trong `<!-- -->`, vì khung mẫu có ví dụ ở đó. Ghi chú trùng nội dung vẫn dùng `engram dupes`.
+Bỏ qua chữ trong khối code và trong `<!-- -->`, vì khung mẫu có ví dụ ở đó. Ghi chú trùng nội dung vẫn dùng `trailnote dupes`.
 
 ### Xong khi
 
@@ -153,7 +153,7 @@ Bỏ qua chữ trong khối code và trong `<!-- -->`, vì khung mẫu có ví d
 
 - Module là một file `.md` trong `modules/` của thư mục cấu hình. Người dùng thêm file vào đó là có module mới.
 - Profile là một file trong `profiles/`, mỗi dòng một tên module. Nhân bản profile là chép file.
-- Lần đầu dùng, Engram tạo 4 module và các profile sau:
+- Lần đầu dùng, Trailnote tạo 4 module và các profile sau:
 
 | Profile | Module |
 |---|---|
@@ -165,8 +165,8 @@ Bỏ qua chữ trong khối code và trong `<!-- -->`, vì khung mẫu có ví d
 | `infra` | SECURITY, DEPLOYMENT |
 | `data` (AI/ML) | DATA, SECURITY |
 
-- Thêm dự án: app hiện ô chọn profile và danh sách module để bật tắt. CLI dùng `engram init --profile backend`. Không chọn gì thì chỉ có bộ lõi.
-- Dự án đã có: `engram module add API`, hoặc nút trong app. File cùng tên đã tồn tại thì báo và giữ nguyên.
+- Thêm dự án: app hiện ô chọn profile và danh sách module để bật tắt. CLI dùng `trailnote init --profile backend`. Không chọn gì thì chỉ có bộ lõi.
+- Dự án đã có: `trailnote module add API`, hoặc nút trong app. File cùng tên đã tồn tại thì báo và giữ nguyên.
 
 ### Xong khi
 
@@ -178,7 +178,7 @@ Bỏ qua chữ trong khối code và trong `<!-- -->`, vì khung mẫu có ví d
 ## Giai đoạn 4: chỉ làm khi cần
 
 - Nhập, xuất profile. Làm khi có người muốn chia sẻ profile. Trước đó, chép file là đủ.
-- Nâng cấp mẫu cho dự án đã thêm. Làm khi mẫu đổi mà nhiều dự án cần theo. Khi đó Engram chỉ hiện khác biệt, người dùng quyết định từng file.
+- Nâng cấp mẫu cho dự án đã thêm. Làm khi mẫu đổi mà nhiều dự án cần theo. Khi đó Trailnote chỉ hiện khác biệt, người dùng quyết định từng file.
 
 ## Tính năng nằm ở đâu
 
@@ -190,8 +190,8 @@ Bỏ qua chữ trong khối code và trong `<!-- -->`, vì khung mẫu có ví d
 | Kiểm tra ghi chú | Có | `check` | Không |
 | Module, profile | Có | `init --profile`, `module add` | Không |
 
-Logic nằm ở `engram-core`. App, CLI và MCP chỉ gọi vào.
+Logic nằm ở `trailnote-core`. App, CLI và MCP chỉ gọi vào.
 
 ## Sau giai đoạn 1
 
-Bộ cài kèm lệnh `engram`, để dùng được MCP mà không phải tự build. Đã duyệt, chưa làm.
+Bộ cài kèm lệnh `trailnote`, để dùng được MCP mà không phải tự build. Đã duyệt, chưa làm.

@@ -7,9 +7,9 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 use anyhow::Context;
-use engram_core::claude::{self, Connected};
-use engram_core::registry::{self, Registry};
-use engram_core::{
+use trailnote_core::claude::{self, Connected};
+use trailnote_core::registry::{self, Registry};
+use trailnote_core::{
     Doc, INDEX_FILE, ImportOptions, ImportOutcome, MEMORY_DIR, MetaChange, SearchResult, Workspace,
 };
 use notify::{EventKind, RecursiveMode, Watcher};
@@ -27,7 +27,7 @@ fn reply<T>(f: impl FnOnce() -> anyhow::Result<T>) -> Reply<T> {
 }
 
 fn home() -> anyhow::Result<PathBuf> {
-    registry::default_home().context("cannot find a config folder; set ENGRAM_HOME")
+    registry::default_home().context("cannot find a config folder; set TRAILNOTE_HOME")
 }
 
 fn open(project: &str) -> anyhow::Result<Workspace> {
@@ -199,5 +199,5 @@ fn main() {
             connect_claude_rules
         ])
         .run(tauri::generate_context!())
-        .expect("failed to start Engram");
+        .expect("failed to start Trailnote");
 }

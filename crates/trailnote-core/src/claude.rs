@@ -1,4 +1,4 @@
-//! Connects Claude Code to engram by adding `@path` imports to its CLAUDE.md files.
+//! Connects Claude Code to trailnote by adding `@path` imports to its CLAUDE.md files.
 
 use std::fs;
 use std::io::ErrorKind;
@@ -192,13 +192,13 @@ mod tests {
     #[test]
     fn rules_are_imported_by_a_path_claude_can_read() {
         let user = tempfile::tempdir().unwrap();
-        let home = user.path().join("Application Support").join("engram");
+        let home = user.path().join("Application Support").join("trailnote");
         let config = user.path().join(".claude");
 
         let done = connect_rules(&home, user.path(), &config).unwrap();
 
         assert_eq!(done, Connected { file: config.join("CLAUDE.md"), added: true });
-        let line = "@~/Application\\ Support/engram/template/.memory/RULES.md\n";
+        let line = "@~/Application\\ Support/trailnote/template/.memory/RULES.md\n";
         assert_eq!(fs::read_to_string(&done.file).unwrap(), line);
         assert!(!connect_rules(&home, user.path(), &config).unwrap().added);
         assert_eq!(fs::read_to_string(&done.file).unwrap(), line);
@@ -218,7 +218,7 @@ mod tests {
     #[test]
     fn a_template_without_rules_is_reported_and_nothing_is_written() {
         let user = tempfile::tempdir().unwrap();
-        let home = user.path().join("engram");
+        let home = user.path().join("trailnote");
         fs::create_dir_all(home.join("template/.memory")).unwrap();
         let err = connect_rules(&home, user.path(), &user.path().join(".claude")).unwrap_err();
         assert!(err.to_string().contains(RULES_FILE));

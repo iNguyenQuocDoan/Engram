@@ -78,7 +78,7 @@ function isDirty() {
 async function confirmLeave() {
   if (!isDirty()) return true;
   return dialog.ask('Ghi chú này có thay đổi chưa lưu. Bỏ các thay đổi đó?', {
-    title: 'Engram',
+    title: 'Trailnote',
     kind: 'warning',
     okLabel: 'Bỏ thay đổi',
     cancelLabel: 'Ở lại',
@@ -161,7 +161,7 @@ function showNoProject() {
   for (const id of ['search', 'new-note', 'import-files', 'import-folder', 'find-dupes']) $(id).disabled = true;
   $('pane').replaceChildren(h('div', { class: 'view' },
     h('h1', {}, 'Thêm một dự án để bắt đầu'),
-    h('p', {}, 'Chọn thư mục của dự án. Engram tạo thư mục .memory/ trong đó để giữ ghi chú, và thêm vào AGENTS.md một đoạn chỉ cho agent cách đọc chúng.'),
+    h('p', {}, 'Chọn thư mục của dự án. Trailnote tạo thư mục .memory/ trong đó để giữ ghi chú, và thêm vào AGENTS.md một đoạn chỉ cho agent cách đọc chúng.'),
     h('button', { class: 'primary', onclick: addProject }, 'Chọn thư mục dự án…'),
   ));
 }
@@ -177,7 +177,7 @@ async function addProject() {
 async function forgetProject() {
   const ok = await dialog.ask(
     `Bỏ ${state.project} khỏi danh sách? Thư mục .memory/ và các ghi chú vẫn giữ nguyên trên ổ đĩa.`,
-    { title: 'Engram', kind: 'warning', okLabel: 'Bỏ khỏi danh sách', cancelLabel: 'Huỷ' },
+    { title: 'Trailnote', kind: 'warning', okLabel: 'Bỏ khỏi danh sách', cancelLabel: 'Huỷ' },
   );
   if (!ok) return;
   await call('forget_project', { name: state.project });
@@ -532,7 +532,7 @@ async function syncProject() {
 
 async function connectClaude(command, args) {
   const { file, added } = await call(command, args);
-  say(added ? `Đã kết nối. Engram thêm một dòng vào ${file}.` : `Đã kết nối từ trước, ${file} không đổi.`, 'ok');
+  say(added ? `Đã kết nối. Trailnote thêm một dòng vào ${file}.` : `Đã kết nối từ trước, ${file} không đổi.`, 'ok');
 }
 
 // ---------- wiring ----------

@@ -1,11 +1,11 @@
 //! Minimal MCP server over stdio: newline-delimited JSON-RPC 2.0, tools only.
-//! Agents start it with `engram mcp`; it serves the project found from `root`.
+//! Agents start it with `trailnote mcp`; it serves the project found from `root`.
 
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 
 use anyhow::{Context, Result, bail};
-use engram_core::{Doc, MetaChange, Workspace, secrets};
+use trailnote_core::{Doc, MetaChange, Workspace, secrets};
 use serde_json::{Value, json};
 
 /// Protocol versions this server can speak; tools work the same in all of them.
@@ -47,7 +47,7 @@ impl Server {
                 json!({
                     "protocolVersion": version,
                     "capabilities": { "tools": {} },
-                    "serverInfo": { "name": "engram", "version": env!("CARGO_PKG_VERSION") },
+                    "serverInfo": { "name": "trailnote", "version": env!("CARGO_PKG_VERSION") },
                     "instructions": "Long-term notes for this project. Call list_notes or search_notes first, then read_note only for notes that matter to the task. Save new knowledge with create_note; existing notes cannot be changed here.",
                 })
             }

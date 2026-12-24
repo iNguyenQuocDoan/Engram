@@ -1,0 +1,17 @@
+[package]
+name = "trailnote-core"
+description = "Per-project Markdown memory for AI coding agents: workspaces, import, search, classification"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+tempfile = "3"

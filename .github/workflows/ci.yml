@@ -17,10 +17,10 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      - run: cargo test --locked -p engram-core -p engram-cli
+      - run: cargo test --locked -p trailnote-core -p trailnote-cli
 
   app:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cargo build --locked -p engram-app
+      - run: cargo build --locked -p trailnote-app

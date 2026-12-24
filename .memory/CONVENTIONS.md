@@ -6,12 +6,12 @@ category: quy ước
 <!-- Chỉ ghi luật riêng của dự án này. Luật chung ở RULES.md. Mục nào không dùng thì xoá. -->
 
 ## Repo
-- Repo của chủ dự án: https://github.com/iNguyenQuocDoan/Engram, public. Hỏi trước mỗi lần push.
+- Repo của chủ dự án: https://github.com/iNguyenQuocDoan/Trailnote, public. Hỏi trước mỗi lần push.
 - Push thẳng lên `main`, không qua pull request.
 - Push trong phiên không tương tác: `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin main`.
 
 ## Naming and Structure
-- Logic ở `crates/engram-core`. `crates/engram-cli` (bin `engram`, gồm cả MCP server) và `crates/engram-app` (Tauri 2) chỉ là lớp mỏng gọi vào core.
+- Logic ở `crates/trailnote-core`. `crates/trailnote-cli` (bin `trailnote`, gồm cả MCP server) và `crates/trailnote-app` (Tauri 2) chỉ là lớp mỏng gọi vào core.
 - Markdown trong `.memory/` là nguồn dữ liệu duy nhất, không có database.
 
 ## Git

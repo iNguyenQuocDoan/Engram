@@ -22,9 +22,10 @@ pub struct Registry {
     entries: Vec<Entry>,
 }
 
-/// `ENGRAM_HOME`, otherwise the platform config folder plus `engram`.
+/// `TRAILNOTE_HOME`, otherwise the platform config folder plus `trailnote`.
+/// The project was called Engram before, so its variable and folder still work.
 pub fn default_home() -> Option<PathBuf> {
-    if let Some(home) = std::env::var_os("ENGRAM_HOME") {
+    if let Some(home) = std::env::var_os("TRAILNOTE_HOME").or_else(|| std::env::var_os("ENGRAM_HOME")) {
         return Some(home.into());
     }
     let home = || std::env::var_os("HOME").map(PathBuf::from);
@@ -37,7 +38,13 @@ pub fn default_home() -> Option<PathBuf> {
             .map(PathBuf::from)
             .or_else(|| home().map(|h| h.join(".config")))
     };
-    base.map(|b| b.join("engram"))
+    base.map(|b| home_in(&b))
+}
+
+fn home_in(base: &Path) -> PathBuf {
+    let home = base.join("trailnote");
+    let old = base.join("engram");
+    if !home.exists() && old.is_dir() { old } else { home }
 }
 
 /// Workspace name that opens the shared template instead of a project.
@@ -81,7 +88,7 @@ pub fn is_template(home: &Path, ws: &Workspace) -> Result<bool> {
     Ok(ws.root() == template_root(home)?)
 }
 
-/// Rewrites the files engram generates for `ws`: those that changed, as for
+/// Rewrites the files trailnote generates for `ws`: those that changed, as for
 /// [`Workspace::sync`]. The template is not a project that agents work in, so it gets an
 /// index but no AGENTS.md.
 pub fn sync(home: &Path, ws: &Workspace) -> Result<Vec<String>> {
@@ -191,6 +198,16 @@ impl Registry {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_old_engram_folder_is_used_until_a_trailnote_folder_exists() {
+        let base = tempfile::tempdir().unwrap();
+        assert_eq!(home_in(base.path()), base.path().join("trailnote"));
+        fs::create_dir(base.path().join("engram")).unwrap();
+        assert_eq!(home_in(base.path()), base.path().join("engram"));
+        fs::create_dir(base.path().join("trailnote")).unwrap();
+        assert_eq!(home_in(base.path()), base.path().join("trailnote"));
+    }
 
     #[test]
     fn starter_notes_are_well_formed() {

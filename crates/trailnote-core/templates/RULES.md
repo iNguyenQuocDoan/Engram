@@ -3,7 +3,7 @@ category: quy ước
 ---
 # General Rules
 
-<!-- Luật chung và sở thích làm việc, dùng cho mọi dự án. Bản gốc: file trong mẫu của Engram (`engram -w @template edit RULES.md`), chỉ sửa ở đó. Đọc trước khi viết code. Luật riêng của dự án ghi ở CONVENTIONS.md, không sửa vào đây. Hai file khác nhau thì theo CONVENTIONS.md. -->
+<!-- Luật chung và sở thích làm việc, dùng cho mọi dự án. Bản gốc: file trong mẫu của Trailnote (`trailnote -w @template edit RULES.md`), chỉ sửa ở đó. Đọc trước khi viết code. Luật riêng của dự án ghi ở CONVENTIONS.md, không sửa vào đây. Hai file khác nhau thì theo CONVENTIONS.md. -->
 
 ## Working With Me
 - Việc phải hỏi trước khi làm:

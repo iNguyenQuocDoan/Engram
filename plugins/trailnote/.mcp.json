@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "engram": {
-      "command": "engram",
+    "trailnote": {
+      "command": "trailnote",
       "args": ["mcp"]
     }
   }

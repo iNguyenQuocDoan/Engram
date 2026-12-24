@@ -1,0 +1,23 @@
+[package]
+name = "trailnote-cli"
+description = "Per-project Markdown memory for AI coding agents: command line and MCP server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[[bin]]
+name = "trailnote"
+path = "src/main.rs"
+
+[dependencies]
+trailnote-core = { path = "../trailnote-core" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"

@@ -1,13 +1,13 @@
 {
-  "name": "engram",
+  "name": "trailnote",
   "version": "0.1.0",
   "description": "Per-project memory kept as Markdown in .memory/, served to Claude over a local MCP server. No account, no cloud.",
   "author": {
     "name": "iNguyenQuocDoan",
     "url": "https://github.com/iNguyenQuocDoan"
   },
-  "homepage": "https://github.com/iNguyenQuocDoan/Engram",
-  "repository": "https://github.com/iNguyenQuocDoan/Engram",
+  "homepage": "https://github.com/iNguyenQuocDoan/Trailnote",
+  "repository": "https://github.com/iNguyenQuocDoan/Trailnote",
   "license": "MIT OR Apache-2.0",
   "keywords": ["memory", "markdown", "mcp", "agents-md", "local-first"]
 }
